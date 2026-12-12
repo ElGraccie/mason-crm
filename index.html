@@ -403,7 +403,16 @@ async function gh(path,opt={}){
   return r.status===204?null:r.json();
 }
 const rp=()=>`/repos/${S.owner}/${S.repo}`;
-async function getVault(){const r=await gh(`${rp()}/contents/vault.json?ref=${BR}&t=${Date.now()}`,{noAuth:true});return{json:JSON.parse(atob(r.content.replace(/\s/g,''))),sha:r.sha}}
+async function getVault(auth){
+  if(!auth){
+    /* raw.githubusercontent: без ліміту 60 запитів/год, який ламається на мобільних мережах зі спільною IP */
+    try{const r=await fetch(`https://raw.githubusercontent.com/${S.owner}/${S.repo}/${BR}/vault.json?t=${Date.now()}`,{cache:'no-store'});
+      if(r.ok)return{json:await r.json(),sha:null};
+      if(r.status===404){const e=new Error('GitHub 404');e.status=404;throw e}
+    }catch(e){if(e.status===404)throw e}
+  }
+  const r=await gh(`${rp()}/contents/vault.json?ref=${BR}&t=${Date.now()}`,{noAuth:!auth});return{json:JSON.parse(atob(r.content.replace(/\s/g,''))),sha:r.sha}}
+function netMsg(e){return e&&e.status===403?'GitHub тимчасово обмежив запити з цієї мережі. Спробуй через Wi-Fi або за кілька хвилин.':e&&e.status?'GitHub відповів помилкою '+e.status+'. Спробуй ще раз.':'Немає звʼязку з GitHub. Перевір інтернет і спробуй ще раз.'}
 async function pullData(){const r=await gh(`${rp()}/contents/data.enc?ref=${BR}&t=${Date.now()}`);S.sha=r.sha;const o=JSON.parse(atob(r.content.replace(/\s/g,'')));return normalize(JSON.parse(await decStr(S.key,o)))}
 async function pushData(){const o=await encStr(S.key,JSON.stringify(D));const body={message:'update '+new Date().toISOString(),content:btoa(JSON.stringify(o)),branch:BR};if(S.sha)body.sha=S.sha;const r=await gh(`${rp()}/contents/data.enc`,{method:'PUT',body});S.sha=r.content.sha}
 function detectRepo(){
@@ -506,7 +515,7 @@ async function boot(){
     try{S.token=sess.t;S.key=await crypto.subtle.importKey('raw',b64d(sess.k),'AES-GCM',true,['encrypt','decrypt']);D=await pullData();startApp();return}
     catch(e){S.token=null;S.key=null;if(e.status===401||e.name==='OperationError'||e.status===404)LS.del('mcrm_sess')}
   }
-  try{S.vault=await getVault()}catch(e){if(e.status===404){renderSetup();return}renderLogin('Немає звʼязку з GitHub. Перевір інтернет і онови сторінку.');return}
+  try{S.vault=await getVault()}catch(e){if(e.status===404){renderSetup();return}renderLogin(netMsg(e));return}
   renderLogin();
 }
 function renderLogin(msg){
@@ -515,9 +524,9 @@ function renderLogin(msg){
   <label class="sw"><input type="checkbox" name="rem" checked><i></i><span>Запамʼятати на цьому телефоні</span></label>
   <div class="err" id="lerr">${esc(msg||'')}</div><button class="btn blue wide" id="lbtn">${ic('lock',16)} Увійти</button></form>`);
   $('#lf').onsubmit=async e=>{e.preventDefault();const f=e.target,btn=$('#lbtn');btn.disabled=true;btn.textContent='Перевіряю…';$('#lerr').textContent='';
-    try{const v=S.vault.json;const key=await deriveKey(f.pw.value,b64d(v.salt));let token;try{token=await decStr(key,v.tok)}catch(_){throw new Error('pw')}
+    try{if(!S.vault){try{S.vault=await getVault()}catch(x){if(x.status===404){renderSetup();return}throw Object.assign(new Error('net'),{net:x})}}const v=S.vault.json;const key=await deriveKey(f.pw.value,b64d(v.salt));let token;try{token=await decStr(key,v.tok)}catch(_){throw new Error('pw')}
       S.key=key;S.token=token;D=await pullData();if(f.rem.checked)await saveSession();startApp()}
-    catch(err){S.token=null;$('#lerr').textContent=err.message==='pw'?'Невірний пароль':err.status===401?'Токен GitHub прострочений або видалений. Потрібне нове налаштування.':'Помилка: '+(err.message||err);btn.disabled=false;btn.innerHTML=ic('lock',16)+' Увійти'}};
+    catch(err){S.token=null;$('#lerr').textContent=err.message==='pw'?'Невірний пароль':err.message==='net'?netMsg(err.net):err.status===401?'Токен GitHub прострочений або видалений. Потрібне нове налаштування.':'Помилка: '+(err.message||err);btn.disabled=false;btn.innerHTML=ic('lock',16)+' Увійти'}};
 }
 function renderSetup(){
   authScreen(`<p class="lead">Перше налаштування · ${esc(S.owner)}/${esc(S.repo)}</p>
@@ -812,7 +821,7 @@ function settingsForm(){const r=R();
   {onSave:d=>{if(S.mode==='github'&&d.np){if(d.np!==d.np2){toast('Паролі не збігаються');return false}if(d.np.length<10){toast('Пароль від 10 символів');return false}}
      D.rates=Object.assign({},D.rates,{cny:num(d.cny)||D.rates.cny,usd:num(d.usd)||D.rates.usd,auto:!!d.auto,u:Date.now()});
      if(S.mode==='github'&&d.np){(async()=>{
-       try{setSync('saving');const salt=crypto.getRandomValues(new Uint8Array(16));const key=await deriveKey(d.np,salt);const v=await getVault();const vault={v:1,salt:b64e(salt),tok:await encStr(key,S.token)};
+       try{setSync('saving');const salt=crypto.getRandomValues(new Uint8Array(16));const key=await deriveKey(d.np,salt);const v=await getVault(true);const vault={v:1,salt:b64e(salt),tok:await encStr(key,S.token)};
          await gh(`${rp()}/contents/vault.json`,{method:'PUT',body:{message:'vault',content:btoa(JSON.stringify(vault)),branch:BR,sha:v.sha}});S.key=key;await pushData();await saveSession();setSync('ok');toast('Пароль змінено')}catch(e){setSync('err');toast('Не вдалося змінити пароль')}})()}
      persist();renderView(true);if(!d.np)toast('Збережено')}})}
 function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
