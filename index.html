@@ -243,6 +243,43 @@ header.top{display:flex;align-items:center;gap:14px;max-width:1280px;margin:0 au
 .empty b{display:block;color:var(--ink);font-size:15px;margin-bottom:4px}
 .empty .btn{margin-top:14px}
 .stockbtn{padding:7px 12px;font-size:12px}
+.pn{display:flex;align-items:center;gap:12px}.pn>div{min-width:0}
+.pth{width:48px;height:48px;border-radius:13px;background:var(--soft) center/cover no-repeat;flex:none;display:grid;place-items:center;font-weight:800;color:var(--mute);font-size:13px;transition:opacity .4s}
+.pth.ld{color:transparent}
+.szc{display:inline-flex;align-items:center;gap:3px;padding:1px 6px;border-radius:6px;background:var(--soft);font-size:11px;font-weight:700;color:var(--ink);margin:3px 4px 0 0}
+.szc em{font-style:normal;color:var(--blue)}.szc.out{color:var(--mute);text-decoration:line-through}.szc.out em{color:var(--mute)}
+.tgi{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#229ED9;color:#fff;vertical-align:middle;margin-left:6px}
+.tgi.lost{background:var(--red)}
+.fl{display:block;font-size:12px;font-weight:700;color:var(--mute);margin-bottom:6px}
+.blk{margin-bottom:14px}
+.phs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.ph{position:relative;aspect-ratio:1;border-radius:14px;background:var(--soft) center/cover no-repeat;overflow:hidden;animation:pop .35s var(--ease)}
+.ph button{position:absolute;top:5px;right:5px;width:24px;height:24px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;display:grid;place-items:center}
+.ph.first::after{content:'обкладинка';position:absolute;left:5px;bottom:5px;font-size:9px;font-weight:800;padding:2px 6px;border-radius:99px;background:rgba(0,0,0,.6);color:#fff}
+.ph-add{aspect-ratio:1;border-radius:14px;border:2px dashed var(--line);display:grid;place-items:center;align-content:center;gap:2px;color:var(--mute);cursor:pointer;font-size:11px;font-weight:700;text-align:center;transition:border-color .2s,color .2s}
+.ph-add:hover{border-color:var(--blue);color:var(--blue)}
+.szr{display:grid;grid-template-columns:minmax(0,1fr) auto 70px 28px;gap:8px;align-items:center;margin-bottom:8px;animation:pop .3s var(--ease)}
+.szr .sz-s{padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--soft);font-size:16px;width:100%;font-weight:800;text-transform:uppercase;outline:none;color:var(--ink)}
+.szr .sz-s:focus{border-color:var(--blue)}
+.step{display:flex;align-items:center;border-radius:12px;background:var(--soft);border:1px solid var(--line)}
+.step button{width:36px;height:42px;font-size:19px;font-weight:700;color:var(--ink)}
+.step input{width:40px;text-align:center;border:0;background:none;font-size:16px;font-weight:800;outline:none;color:var(--ink);-moz-appearance:textfield;appearance:textfield}
+.step input::-webkit-inner-spin-button,.step input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.szl{font-size:11px;color:var(--mute);line-height:1.2}
+.szl b{color:var(--ink)}
+.sz-x{width:28px;height:28px;border-radius:50%;color:var(--mute);display:grid;place-items:center}
+.sz-x:hover{background:var(--soft);color:var(--red)}
+.szq{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+.szq button{padding:7px 12px;border-radius:99px;background:var(--soft);font-weight:700;font-size:12px;transition:background .2s,color .2s,transform .25s var(--ease)}
+.szq button:active{transform:scale(.92)}
+.szq button.has{background:var(--pill);color:var(--pillInk)}
+.tgbox{padding:14px;border-radius:16px;background:color-mix(in srgb,#229ED9 11%,var(--soft));margin:4px 0 12px}
+.tgbox>b{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.tgbox .btns{margin-top:10px}
+.szpick{margin:-4px 0 12px}
+.szpick button[disabled]{opacity:.35;pointer-events:none}
+.szpick button.sel{background:var(--pill);color:var(--pillInk)}
+#tgChats button.sel{background:var(--pill);color:var(--pillInk)}
 .pos{color:var(--green)}.neg{color:var(--red)}
 
 /* bottom nav + fab */
@@ -470,11 +507,11 @@ async function saveSession(){const raw=await crypto.subtle.exportKey('raw',S.key
 
 /* ============ data ============ */
 function emptyData(){return{v:1,rates:{cny:6.77,usd:45.21,auto:true,u:0},sales:[],products:[],purchases:[],expenses:[],members:[],deleted:{},u:Date.now()}}
-function normalize(d){d=Object.assign(emptyData(),d||{});for(const k of['sales','products','purchases','expenses','members'])if(!Array.isArray(d[k]))d[k]=[];d.deleted=d.deleted||{};d.rates=Object.assign({cny:6.77,usd:45.21,auto:true,u:0},d.rates||{});return d}
+function normalize(d){d=Object.assign(emptyData(),d||{});for(const k of['sales','products','purchases','expenses','members'])if(!Array.isArray(d[k]))d[k]=[];d.deleted=d.deleted||{};for(const p of d.products)if(!Array.isArray(p.sizes)){p.sizes=[{s:p.size&&p.size!=='—'?p.size:'',q:num(p.qty)}]}d.rates=Object.assign({cny:6.77,usd:45.21,auto:true,u:0},d.rates||{});return d}
 function merge(local,remote){
   const out=Object.assign({},remote);out.deleted=Object.assign({},remote.deleted,local.deleted);
   for(const k of['sales','products','purchases','expenses','members']){const m=new Map();for(const r of remote[k]||[])m.set(r.id,r);for(const r of local[k]||[]){const o=m.get(r.id);if(!o||(r.u||0)>(o.u||0))m.set(r.id,r)}out[k]=[...m.values()].filter(r=>!out.deleted[r.id])}
-  out.rates=(local.rates.u||0)>(remote.rates.u||0)?local.rates:remote.rates;out.u=Date.now();return out;
+  out.rates=(local.rates.u||0)>(remote.rates.u||0)?local.rates:remote.rates;out.pk=remote.pk||local.pk;out.tg=((local.tg&&local.tg.u)||0)>((remote.tg&&remote.tg.u)||0)?local.tg:remote.tg;out.u=Date.now();return out;
 }
 const R=()=>D.rates;
 const prodById=id=>D.products.find(p=>p.id===id);
@@ -484,7 +521,13 @@ const buyTotal=p=>buyGoods(p)+buyDelivery(p)+num(p.extra);
 const qtyOf=s=>Math.max(1,num(s.qty)||1);
 const saleSum=s=>num(s.price)*qtyOf(s);
 const soldOf=p=>D.sales.filter(s=>s.productId===p.id&&s.status!=='ret').reduce((a,s)=>a+qtyOf(s),0);
-const leftOf=p=>num(p.qty)-soldOf(p);
+const normS=x=>String(x??'').trim().toUpperCase();
+function sizesOf(p){if(Array.isArray(p.sizes)&&p.sizes.length)return p.sizes;return[{s:p.size&&p.size!=='—'?p.size:'',q:num(p.qty)}]}
+const pQty=p=>sizesOf(p).reduce((a,x)=>a+num(x.q),0);
+function sizeRows(p){const ss=sizesOf(p);const m={};ss.forEach(x=>m[normS(x.s)]=0);
+  for(const s of D.sales){if(s.productId!==p.id||s.status==='ret')continue;const k=normS(s.size);if(k in m)m[k]+=qtyOf(s);else if(ss.length===1)m[normS(ss[0].s)]+=qtyOf(s)}
+  return ss.map(x=>{const so=m[normS(x.s)]||0;return{s:x.s,q:num(x.q),sold:so,left:num(x.q)-so}})}
+const leftOf=p=>pQty(p)-soldOf(p);
 function stats(){
   const live=D.sales.filter(s=>s.status!=='ret');
   const revenue=live.reduce((a,s)=>a+saleSum(s),0);
@@ -492,7 +535,7 @@ function stats(){
   const expenses=D.expenses.reduce((a,e)=>a+num(e.amount),0);
   const invested=D.purchases.reduce((a,p)=>a+buyTotal(p),0);
   let units=0,sold=0,left=0,stockValue=0;
-  for(const p of D.products){const so=soldOf(p),q=num(p.qty);units+=q;sold+=so;left+=Math.max(0,q-so);stockValue+=Math.max(0,q-so)*num(p.cost)}
+  for(const p of D.products){const so=soldOf(p),q=pQty(p);units+=q;sold+=so;left+=Math.max(0,q-so);stockValue+=Math.max(0,q-so)*num(p.cost)}
   const ym=todayISO().slice(0,7);const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-1);const pym=isoOf(d).slice(0,7);
   const mrev=live.filter(s=>(s.date||'').startsWith(ym)).reduce((a,s)=>a+saleSum(s),0);
   const prev=live.filter(s=>(s.date||'').startsWith(pym)).reduce((a,s)=>a+saleSum(s),0);
@@ -529,11 +572,11 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 /* ============ demo ============ */
 function demoData(){
   const d=emptyData();const t=new Date();const ago=n=>{const x=new Date(t);x.setDate(x.getDate()-n);return isoOf(x)};
-  const P=[['Худі Mason oversize','L',14,620,1650],['Футболка ERD print','M',16,290,890],['Джинси wide leg','32',10,520,1390],['Лонгслів Rick Owens style','L',12,430,1190],['Кепка Mason Club','—',20,120,450],['Зіп-худі сіре','XL',8,700,1790]];
-  d.products=P.map(([name,size,qty,cost,price])=>({id:uid(),name,size,qty,cost,price,u:1}));
+  const P=[['Худі Mason oversize','S:3 M:5 L:4 XL:2',620,1650],['Футболка ERD print','S:4 M:6 L:4 XL:2',290,890],['Джинси wide leg','30:3 32:4 34:3',520,1390],['Лонгслів Rick Owens style','M:4 L:5 XL:3',430,1190],['Кепка Mason Club',':20',120,450],['Зіп-худі сіре','M:3 L:3 XL:2',700,1790]];
+  d.products=P.map(([name,sz,cost,price])=>({id:uid(),name,sizes:sz.split(' ').map(x=>{const[a,b]=x.split(':');return{s:a,q:+b}}),cost,price,u:1}));
   const names=['Артем К.','@vlad_drip','Іра Шевчук','@maks.fit','Денис','Олег Р.','@nastya_s','Богдан','Софія','@kirill.uman','Андрій П.','Яна'];
   let k=0;for(let i=0;i<38;i++){const p=d.products[(i*7+3)%d.products.length];const day=Math.floor(i*2.2)+1;const st=day<4?'new':day<9?'sent':(i%11===5?'ret':'done');
-    d.sales.push({id:uid(),date:ago(day),client:names[k++%names.length],contact:i%2?'@client'+i:'+38097'+(1000000+i*7919).toString().slice(0,7),productId:p.id,size:p.size,qty:i%9===0?2:1,price:p.price,pay:['pre','full','cod'][i%3],prepaid:i%3!==1,status:st,ttn:st==='new'?'':'2045'+(100000000+i*48271).toString().slice(0,10),u:1})}
+    d.sales.push({id:uid(),date:ago(day),client:names[k++%names.length],contact:i%2?'@client'+i:'+38097'+(1000000+i*7919).toString().slice(0,7),productId:p.id,size:p.sizes[(i*3)%p.sizes.length].s,qty:i%9===0?2:1,price:p.price,pay:['pre','full','cod'][i%3],prepaid:i%3!==1,status:st,ttn:st==='new'?'':'2045'+(100000000+i*48271).toString().slice(0,10),u:1})}
   d.purchases=[
     {id:uid(),date:ago(70),title:'Худі + футболки (партія 1)',qty:27,sumCny:1900,weight:7.5,tariffUsd:17.6,rateCny:6.74,rateUsd:44.9,cargo:'Cargo UA',track:'YT2412345678901',status:'arrived',received:ago(52),stocked:true,u:1},
     {id:uid(),date:ago(40),title:'Джинси та лонгсліви',qty:18,sumCny:1700,weight:8,tariffUsd:17.6,rateCny:6.76,rateUsd:45.1,cargo:'Cargo UA',track:'YT2498765432101',status:'arrived',received:ago(24),stocked:true,u:1},
@@ -714,12 +757,12 @@ function renderView(keepScroll){const v=$('#view');if(!v)return;const fn={home:v
     $$('.tr[data-id]',v).forEach(r=>{if(had.has(r.dataset.id))r.style.animation='none'});activate(v,true)}
   else reveal(cards);
   if(S.flash){const r=$(`.tr[data-id="${S.flash}"]`,v);if(r){r.style.animation='';r.classList.add('flash')}S.flash=null}
-  bindLine($('.lc',v));
+  bindLine($('.lc',v));loadThumbs(v);
   const inp=$('[data-q]',v);if(inp){inp.value=S.q[S.tab]||'';inp.oninput=()=>{S.q[S.tab]=inp.value;renderList()}}
 }
 function renderList(){const box=$('#list');if(!box)return;const fn={sales:listSales,stock:listStock,buys:listBuys,exps:listExps}[S.tab];
   const before=new Map($$('.tr[data-id]',box).map(r=>[r.dataset.id,r.getBoundingClientRect().top]));const h0=box.offsetHeight;
-  box.getAnimations().forEach(a=>a.cancel());box.innerHTML=fn();const h1=box.offsetHeight;
+  box.getAnimations().forEach(a=>a.cancel());box.innerHTML=fn();loadThumbs(box);const h1=box.offsetHeight;
   let fresh=0;$$('.tr[data-id]',box).forEach(r=>{const b=before.get(r.dataset.id);if(b===undefined){r.style.animationDelay=Math.min(fresh++,10)*28+'ms';return}
     r.style.animation='none';const dy=b-r.getBoundingClientRect().top;if(Math.abs(dy)>1&&!RM)r.animate([{transform:`translateY(${dy}px)`},{transform:'none'}],{duration:520,easing:EASE_OUT})});
   if(h0!==h1&&!RM)box.animate([{height:h0+'px'},{height:h1+'px'}],{duration:420,easing:EASE_OUT});
@@ -785,14 +828,17 @@ function vSales(){const s=stats();const c=k=>D.sales.filter(x=>x.status===k).len
 
 /* stock */
 const stockHeader=()=>`<div class="tr th"><div>Товар</div><div>Залишок</div><div>Собівартість</div><div>Ціна</div><div>Маржа</div></div>`;
-function stockRow(p,i){const so=soldOf(p),q=num(p.qty),left=q-so,pct=q?Math.min(100,so/q*100):0,mg=num(p.price)-num(p.cost),mp=num(p.price)?Math.round(mg/num(p.price)*100):0;
+function sizeChips(p){const rows=sizeRows(p);if(rows.length===1&&!rows[0].s)return '';return rows.map(x=>`<span class="szc ${x.left<=0?'out':''}">${esc(x.s)}<em>${Math.max(0,x.left)}</em></span>`).join('')}
+const tgIcon=p=>p.tg?`<span class="tgi ${p.tg.lost?'lost':''}" title="${p.tg.lost?'Пост не знайдено':'Є в Telegram-каналі'}">${ic('send',11)}</span>`:'';
+const pthumb=p=>`<span class="pth ${p.photos&&p.photos[0]?'ld':''}" ${p.photos&&p.photos[0]?`data-ph="${p.photos[0]}"`:''}>${esc(initials(p.name))}</span>`;
+function stockRow(p,i){const so=soldOf(p),q=pQty(p),left=q-so,pct=q?Math.min(100,so/q*100):0,mg=num(p.price)-num(p.cost),mp=num(p.price)?Math.round(mg/num(p.price)*100):0;
   return `<div class="tr" data-act="edit-prod" data-id="${p.id}" style="animation-delay:${Math.min(i||0,12)*35}ms">
-  <div class="c-name"><b>${esc(p.name||'Без назви')}</b><small>${p.size&&p.size!=='—'?'розмір '+esc(p.size):'&nbsp;'}${byChip(p.by)}</small></div>
+  <div class="c-name pn">${pthumb(p)}<div><b>${esc(p.name||'Без назви')}${tgIcon(p)}</b><small>${sizeChips(p)||'&nbsp;'}${byChip(p.by)}</small></div></div>
   <div class="c-bar prog"><div class="tr-bar"><i class="${left<=0?'out':''}" style="width:0" data-w="${left<=0?100:pct}%"></i></div><small>${left<=0?'<b class="neg">Закінчився</b>':`залишилось <b>${left}</b> з ${q}`} · продано ${so}</small></div>
   <div class="c-cost"><small>собів.</small><b>${money(num(p.cost))}</b></div>
   <div class="c-price"><small>ціна</small><b>${p.price?money(num(p.price)):'—'}</b></div>
   <div class="c-margin"><small>маржа</small><b class="${mg<0?'neg':'pos'}">${p.price?money(mg)+' · '+mp+'%':'—'}</b></div></div>`}
-function listStock(){const q=S.q.stock||'';const l=D.products.filter(p=>S.f.stock==='all'||(S.f.stock==='in'?leftOf(p)>0:leftOf(p)<=0)).filter(p=>match(q,p.name,p.size,p.note)).sort((a,b)=>(leftOf(b)>0)-(leftOf(a)>0)||(a.name||'').localeCompare(b.name||''));
+function listStock(){const q=S.q.stock||'';const l=D.products.filter(p=>S.f.stock==='all'||(S.f.stock==='in'?leftOf(p)>0:leftOf(p)<=0)).filter(p=>match(q,p.name,sizesOf(p).map(x=>x.s).join(' '),p.note)).sort((a,b)=>(leftOf(b)>0)-(leftOf(a)>0)||(a.name||'').localeCompare(b.name||''));
   return l.length?`<div class="tbl stock">${stockHeader()}${l.map(stockRow).join('')}</div>`:emptyBox(D.products.length?'Нічого не знайдено':'Склад порожній',D.products.length?'Спробуй інший пошук':'Додай товар вручну або натисни «На склад» в отриманій закупівлі',D.products.length?'':'add-prod','Додати товар')}
 function vStock(){const s=stats();const inS=D.products.filter(p=>leftOf(p)>0).length;
   return pageHead('Склад','Скільки привезли, скільки продано, скільки лишилось','Назва або розмір','add-prod','Товар')+
@@ -841,11 +887,11 @@ function closeSheet(){$('#sheet').classList.remove('open');$('#scrim').classList
 function formData(){const f=$('#sform');const o={};$$('input,select,textarea',f).forEach(el=>{if(!el.name)return;o[el.name]=el.type==='checkbox'?el.checked:el.value});$$('.seg',f).forEach(s=>{const on=$('button.on',s);o[s.dataset.seg]=on?on.dataset.v:''});return o}
 function upsert(list,id,data){const now=Date.now();haptic();if(id){const i=D[list].findIndex(x=>x.id===id);if(i>=0){D[list][i]=Object.assign({},D[list][i],data,{u:now,eby:S.me||''});S.flash=id;return D[list][i]}}const rec=Object.assign({id:uid(),u:now,at:now,by:S.me||''},data);D[list].push(rec);S.flash=rec.id;return rec}
 function remove(list,id){D[list]=D[list].filter(x=>x.id!==id);D.deleted[id]=Date.now()}
-function done(msg){persist();renderView(true);toast(msg)}
+function done(msg){persist();renderView(true);toast(msg);scheduleTg()}
 
 function saleForm(id){const s=id?D.sales.find(x=>x.id===id):{date:todayISO(),status:'new',pay:'pre',qty:1,prepaid:false};if(!s)return;
   const prods=D.products.filter(p=>leftOf(p)>0||p.id===s.productId);
-  const opts=`<option value="">— не зі складу —</option>`+prods.map(p=>`<option value="${p.id}" ${p.id===s.productId?'selected':''}>${esc(p.name)}${p.size&&p.size!=='—'?' · '+esc(p.size):''} · лишилось ${leftOf(p)}</option>`).join('');
+  const opts=`<option value="">— не зі складу —</option>`+prods.map(p=>`<option value="${p.id}" ${p.id===s.productId?'selected':''}>${esc(p.name)} · лишилось ${leftOf(p)}</option>`).join('');
   const cl=contactLink(s.contact);
   openSheet(id?'Продаж':'Новий продаж',
   `${metaLine(s)}${id&&(s.ttn||cl)?`<div class="quick">${s.ttn?`<a href="${npLink(s.ttn)}" target="_blank" rel="noopener">${ic('truck',14)} Відстежити ТТН</a>`:''}${cl?`<a href="${cl.href}" target="_blank" rel="noopener">${ic(cl.icon,14)} ${cl.label}</a>`:''}</div>`:''}
@@ -853,27 +899,84 @@ function saleForm(id){const s=id?D.sales.find(x=>x.id===id):{date:todayISO(),sta
   <div class="f"><label>Товар зі складу</label><select name="productId" id="pSel">${opts}</select></div>
   <div class="f" id="itemF" style="${s.productId?'display:none':''}"><label>Назва товару</label><input name="item" value="${esc(s.item||'')}" placeholder="Якщо не зі складу"></div>
   <div class="row3">${field('Розмір','size',s.size)}${field('Ціна за шт, ₴','price',s.price,'number')}${field('Кількість','qty',s.qty||1,'number','min="1"')}</div>
+  <div class="szq szpick" id="szPick"></div>
   <div class="f"><label>Оплата</label>${seg('pay',[['pre','Передплата'],['full','Повна'],['cod','Накладений']],s.pay||'pre')}</div>
   <label class="sw" id="preSw" style="${s.pay==='pre'?'':'display:none'}"><input type="checkbox" name="prepaid" ${s.prepaid?'checked':''}><i></i><span>Передплату 100 ₴ отримано</span></label>
   <div class="f" style="margin-top:8px"><label>Статус</label>${seg('status',Object.entries(SALE_ST).map(([k,[l,c]])=>[k,l,c]),s.status||'new',true)}</div>
   <div class="row2">${field('ТТН Нової пошти','ttn',s.ttn,'text','inputmode="numeric" placeholder="20450…"')}${field('Дата','date',s.date,'date')}</div>
   <div class="f"><label>Нотатка</label><textarea name="note" placeholder="Адреса, відділення, побажання">${esc(s.note||'')}</textarea></div>`,
-  {onSave:d=>{d.qty=Math.max(1,num(d.qty)||1);if(!d.productId&&!d.item&&!d.client){toast('Додай клієнта або товар');return false}upsert('sales',id,d);done(id?'Збережено':'Продаж додано')},
+  {onSave:d=>{d.qty=Math.max(1,num(d.qty)||1);if(!d.productId&&!d.item&&!d.client){toast('Додай клієнта або товар');return false}
+     const p=prodById(d.productId);if(p){const rows=sizeRows(p);if(rows.length>1&&!rows.some(x=>normS(x.s)===normS(d.size))){toast('Вибери розмір');return false}}
+     upsert('sales',id,d);done(id?'Збережено':'Продаж додано')},
    onDelete:id?()=>{remove('sales',id);closeSheet();done('Продаж видалено')}:null,
-   onMount:sh=>{$('#pSel',sh).onchange=e=>{const p=prodById(e.target.value);$('#itemF',sh).style.display=p?'none':'';if(p){const f=$('#sform');if(!f.price.value)f.price.value=p.price||'';if(!f.size.value&&p.size!=='—')f.size.value=p.size||''}};
+   onMount:sh=>{const f=$('#sform');
+     const pick=()=>{const p=prodById(f.productId.value);const box=$('#szPick',sh);const rows=p?sizeRows(p):[];
+       if(!p||(rows.length===1&&!rows[0].s)){box.innerHTML='';return}
+       box.innerHTML=rows.map(x=>{const mine=id&&s.productId===p.id&&normS(s.size)===normS(x.s);const left=x.left+(mine?qtyOf(s):0);
+         return `<button type="button" data-sz="${esc(x.s)}" class="${normS(f.size.value)===normS(x.s)?'sel':''}" ${left<=0?'disabled':''}>${esc(x.s)} · ${Math.max(0,left)}</button>`}).join('')};
+     $('#szPick',sh).addEventListener('click',e=>{const b=e.target.closest('[data-sz]');if(!b)return;f.size.value=b.dataset.sz;haptic();pick()});
+     f.size.addEventListener('input',pick);
+     $('#pSel',sh).onchange=e=>{const p=prodById(e.target.value);$('#itemF',sh).style.display=p?'none':'';if(p){if(!f.price.value)f.price.value=p.price||'';const rows=sizeRows(p).filter(x=>x.left>0);if(rows.length===1)f.size.value=rows[0].s}pick()};
+     pick();
      sh.addEventListener('segchange',e=>{if(e.detail.name==='pay')$('#preSw',sh).style.display=e.detail.value==='pre'?'':'none'})}})}
 
-function prodForm(id,prefill){const p=id?prodById(id):Object.assign({size:'',qty:1},prefill||{});if(!p)return;const so=id?soldOf(p):0;
+const SZ_QUICK=['XS','S','M','L','XL','XXL','ONE SIZE'];
+function szRowHTML(x,sold){return `<div class="szr"><input class="sz-s" value="${esc(x.s||'')}" placeholder="Розмір" maxlength="12"><div class="step"><button type="button" data-st="-1" aria-label="Менше">−</button><input class="sz-q" type="number" inputmode="numeric" min="0" value="${num(x.q)}"><button type="button" data-st="1" aria-label="Більше">+</button></div><span class="szl">${sold?`продано <b>${sold}</b>`:''}</span><button type="button" class="sz-x" aria-label="Прибрати">${ic('x',14)}</button></div>`}
+function prodForm(id,prefill){const p=id?prodById(id):Object.assign({sizes:[{s:'',q:1}]},prefill||{});if(!p)return;const so=id?soldOf(p):0;
+  const soldMap={};if(id)sizeRows(p).forEach(x=>soldMap[normS(x.s)]=x.sold);
+  const st={photos:[...(p.photos||[])],pending:[]};
+  const tgBlock=()=>{if(!id)return tgOn()?`<label class="sw"><input type="checkbox" name="pub" checked><i></i><span>Одразу опублікувати в Telegram<small>${esc(D.tg.title||'канал')}</small></span></label>`:'';
+    if(!tgOn())return `<p class="hint">Підключи Telegram у налаштуваннях, щоб товар зʼявлявся в каналі-базі.</p>`;
+    const t=p.tg;return `<div class="tgbox"><b>${ic('send',15)} Telegram · ${esc(D.tg.title||'канал')}</b>
+    <small>${!t?'Ще не опубліковано':t.lost?'Пост не знайдено в каналі (видалили?)':'Опубліковано '+agoTxt(t.at)+'. Розміри оновлюються в пості самі.'}</small>
+    <div class="btns">${!t||t.lost?`<button type="button" class="btn blue stockbtn" data-tgact="pub">${ic('send',13)} Опублікувати</button>`:`<button type="button" class="btn ghost stockbtn" data-tgact="repub">Опублікувати заново</button><button type="button" class="btn red stockbtn" data-tgact="del">Прибрати з каналу</button>`}</div></div>`};
   openSheet(id?'Товар':'Новий товар',
   `${metaLine(id&&p)}${field('Назва','name',p.name,'text','placeholder="Худі Mason oversize"')}
-  <div class="row2">${field('Розмір','size',p.size,'text','placeholder="M, L, 32…"')}${field('Скільки привезли, шт','qty',p.qty,'number','min="0"')}</div>
-  <div class="row2">${field('Собівартість за шт, ₴','cost',p.cost!==undefined?Math.round(num(p.cost)):'','number')}${field('Ціна продажу, ₴','price',p.price,'number')}</div>
+  <div class="blk"><span class="fl">Фото <span class="muted" style="font-weight:500">(перше — обкладинка, до 10)</span></span><div class="phs" id="phs"></div></div>
+  <div class="blk"><span class="fl">Розміри й кількість</span><div id="szs">${sizesOf(p).map(x=>szRowHTML(x,soldMap[normS(x.s)])).join('')}</div>
+    <div class="szq" id="szq">${SZ_QUICK.map(z=>`<button type="button" data-q="${z}">${z}</button>`).join('')}<button type="button" data-q="">+ свій</button></div></div>
+  <div class="calc"><span class="muted">Разом штук${id?' · продано '+so:''}</span><b id="szt">0</b></div>
+  <div class="row2">${field('Собівартість за шт, ₴','cost',p.cost!==undefined&&p.cost!==''?Math.round(num(p.cost)):'','number')}${field('Ціна продажу, ₴','price',p.price,'number')}</div>
   <div class="calc"><span class="muted">Маржа з однієї речі</span><b id="mg">—</b></div>
-  ${id?`<div class="calc"><span class="muted">Продано / лишилось</span><b>${so} / ${num(p.qty)-so}</b></div>`:''}
-  <div class="f"><label>Нотатка</label><textarea name="note" placeholder="Колір, постачальник…">${esc(p.note||'')}</textarea></div>`,
-  {onSave:d=>{if(!d.name){toast('Вкажи назву');return false}d.qty=num(d.qty);d.cost=num(d.cost);d.price=num(d.price)||'';if(prefill&&prefill.purchaseId)d.purchaseId=prefill.purchaseId;upsert('products',id,d);done(id?'Збережено':'Товар на складі')},
-   onDelete:id?()=>{if(so>0){toast('Цей товар уже є в продажах');return}remove('products',id);closeSheet();done('Товар видалено')}:null,
-   onMount:sh=>{const f=$('#sform');const up=()=>{const m=num(f.price.value)-num(f.cost.value);$('#mg',sh).textContent=f.price.value?money(m)+(num(f.price.value)?' · '+Math.round(m/num(f.price.value)*100)+'%':''):'—';$('#mg',sh).className=m<0?'neg':'pos'};f.price.oninput=f.cost.oninput=up;up()}})}
+  <div class="f"><label>Нотатка</label><textarea name="note" placeholder="Колір, матеріал, постачальник…">${esc(p.note||'')}</textarea></div>
+  <div id="tgb">${tgBlock()}</div>`,
+  {onSave:d=>{if(!d.name){toast('Вкажи назву');return false}
+     const sizes=readSizes();if(!sizes.length){toast('Додай хоча б один розмір');return false}
+     const btn=$('#sform .sh-foot .btn.blue');btn.disabled=true;
+     (async()=>{try{
+       if(st.pending.length){btn.textContent='Завантажую фото…';setSync('saving');for(const x of st.pending){await savePhotoBlob(x.id,x.blob)}}
+       const rec=upsert('products',id,{name:d.name,sizes,cost:num(d.cost),price:num(d.price)||'',note:d.note,photos:st.photos,...(prefill&&prefill.purchaseId?{purchaseId:prefill.purchaseId}:{})});
+       const photosChanged=id&&rec.tg&&!rec.tg.lost&&JSON.stringify(p.photos||[])!==JSON.stringify(st.photos);
+       closeSheet();done(id?'Збережено':'Товар на складі');
+       if(!id&&d.pub&&tgOn())tgPublish(rec).then(()=>toast('Опубліковано в Telegram')).catch(e=>toast('Telegram: '+tgErr(e)));
+       if(photosChanged)setTimeout(()=>toast('Фото змінились — опублікуй заново'),2300);
+     }catch(e){console.error(e);btn.disabled=false;btn.textContent='Зберегти';setSync('err');toast('Не вдалося зберегти фото')}})();
+     return false},
+   onDelete:id?()=>{if(so>0){toast('Цей товар уже є в продажах');return}const pp=prodById(id);if(pp&&pp.tg&&!pp.tg.lost&&tgOn())tgDelete(pp).catch(()=>{});remove('products',id);closeSheet();done('Товар видалено')}:null,
+   onMount:sh=>{const f=$('#sform');
+     const up=()=>{const m=num(f.price.value)-num(f.cost.value);$('#mg',sh).textContent=f.price.value?money(m)+(num(f.price.value)?' · '+Math.round(m/num(f.price.value)*100)+'%':''):'—';$('#mg',sh).className=m<0?'neg':'pos'};f.price.oninput=f.cost.oninput=up;up();
+     const box=$('#szs',sh);
+     window.readSizes=()=>$$('.szr',box).map(r=>({s:$('.sz-s',r).value.trim().toUpperCase(),q:Math.max(0,Math.round(num($('.sz-q',r).value)))})).filter(x=>x.s||x.q>0);
+     const tot=()=>{$('#szt',sh).textContent=readSizes().reduce((a,x)=>a+x.q,0)+' шт';const have=new Set(readSizes().map(x=>normS(x.s)));$$('#szq [data-q]',sh).forEach(b=>b.classList.toggle('has',!!b.dataset.q&&have.has(b.dataset.q)))};
+     box.addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(b){const i=$('.sz-q',b.parentElement);i.value=Math.max(0,num(i.value)+(+b.dataset.st));haptic();tot();return}
+       const x=e.target.closest('.sz-x');if(x){const r=x.closest('.szr');if($$('.szr',box).length>1)r.remove();else{$('.sz-s',r).value='';$('.sz-q',r).value=0}tot()}});
+     box.addEventListener('input',tot);
+     $('#szq',sh).addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;haptic();const z=b.dataset.q;
+       const ex=$$('.szr',box).find(r=>z&&normS($('.sz-s',r).value)===z);if(ex){const i=$('.sz-q',ex);i.value=num(i.value)+1;tot();return}
+       const empty=$$('.szr',box).find(r=>!$('.sz-s',r).value.trim());
+       if(empty){$('.sz-s',empty).value=z;if(!num($('.sz-q',empty).value))$('.sz-q',empty).value=1;if(!z)$('.sz-s',empty).focus()}
+       else{box.insertAdjacentHTML('beforeend',szRowHTML({s:z,q:1}));if(!z)$('.szr:last-child .sz-s',box).focus()}tot()});
+     tot();
+     const phs=$('#phs',sh);
+     const drawPh=()=>{phs.innerHTML=st.photos.map((pid,i)=>`<div class="ph ${i===0?'first':''}" data-pid="${pid}"><button type="button" data-rm="${pid}" aria-label="Прибрати фото">${ic('x',12)}</button></div>`).join('')+(st.photos.length<10?`<label class="ph-add">${ic('plus',20)}<span>Фото</span><input type="file" accept="image/*" multiple hidden id="phIn"></label>`:'');
+       $$('.ph',phs).forEach(el=>photoURL(el.dataset.pid).then(u=>el.style.backgroundImage=`url("${u}")`).catch(()=>{}));
+       const inp=$('#phIn',phs);if(inp)inp.onchange=async e=>{const fs=[...e.target.files].slice(0,10-st.photos.length);for(const file of fs){try{const blob=await compress(file);const pid='p'+uid();PH_BLOB[pid]=blob;PH[pid]=URL.createObjectURL(blob);st.pending.push({id:pid,blob});st.photos.push(pid)}catch(err){toast('Не вдалося відкрити фото')}}haptic();drawPh()}};
+     phs.addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;e.preventDefault();st.photos=st.photos.filter(x=>x!==b.dataset.rm);st.pending=st.pending.filter(x=>x.id!==b.dataset.rm);drawPh()});
+     drawPh();
+     $('#tgb',sh).addEventListener('click',async e=>{const b=e.target.closest('[data-tgact]');if(!b||!id)return;const pp=prodById(id);b.disabled=true;const t0=b.textContent;b.textContent='Зачекай…';
+       try{if(b.dataset.tgact==='del'){await tgDelete(pp);toast('Прибрано з каналу')}else{if(b.dataset.tgact==='repub')await tgDelete(pp).catch(()=>{});await tgPublish(pp);toast('Опубліковано в Telegram')}
+         p.tg=pp.tg;$('#tgb',sh).innerHTML=tgBlock();renderView(true)}catch(err){toast('Telegram: '+tgErr(err));b.disabled=false;b.textContent=t0}});
+   }})}
 
 function buyForm(id){const p=id?D.purchases.find(x=>x.id===id):{date:todayISO(),status:'ordered',tariffUsd:17.6,rateCny:R().cny,rateUsd:R().usd};if(!p)return;
   openSheet(id?'Закупівля':'Нова закупівля',
@@ -899,7 +1002,7 @@ function expForm(id){const e=id?D.expenses.find(x=>x.id===id):{date:todayISO()};
   {onSave:d=>{if(!d.title||!num(d.amount)){toast('Вкажи статтю і суму');return false}d.amount=num(d.amount);upsert('expenses',id,d);done(id?'Збережено':'Витрату додано')},onDelete:id?()=>{remove('expenses',id);closeSheet();done('Витрату видалено')}:null})}
 
 function toStock(id){const p=D.purchases.find(x=>x.id===id);if(!p)return;const q=num(p.qty)||1;p.stocked=true;p.u=Date.now();persist();renderView(true);
-  prodForm(null,{name:p.title,qty:q,cost:buyTotal(p)/q,purchaseId:p.id});toast('Перевір назву, розмір і ціну')}
+  prodForm(null,{name:p.title,sizes:[{s:'',q}],cost:buyTotal(p)/q,purchaseId:p.id});toast('Перевір назву, розмір і ціну')}
 
 /* settings */
 async function updateRates(silent){try{const r=await fetch('https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?json',{cache:'no-store'});const a=await r.json();const g=c=>(a.find(x=>x.cc===c)||{}).rate;const usd=g('USD'),cny=g('CNY');if(!usd||!cny)throw 0;
@@ -910,6 +1013,13 @@ function settingsForm(){const r=R();
   <div class="row2">${field('₴ за 1 ¥','cny',r.cny,'number')}${field('₴ за 1 $','usd',r.usd,'number')}</div>
   <label class="sw"><input type="checkbox" name="auto" ${r.auto?'checked':''}><i></i><span>Брати курс НБУ автоматично<small>підставляється в нові закупівлі</small></span></label>
   <button type="button" class="btn ghost" data-act="nbu" style="margin:8px 0 4px">${ic('refresh',14)} Оновити курс зараз</button>
+  <div class="sec-t">Telegram-канал</div>
+  ${tgOn()?`<div class="tgbox"><b>${ic('send',15)} Підключено: ${esc(D.tg.title||D.tg.chat)}</b><small>Товари можна публікувати з картки товару. Розміри в постах оновлюються самі.</small><div class="btns"><button type="button" class="btn ghost stockbtn" data-act="tg-test">Надіслати тест</button><button type="button" class="btn red stockbtn" data-act="tg-off">Відключити</button></div></div>`:`
+  <ol class="steps"><li>Напиши <a href="https://t.me/BotFather" target="_blank" rel="noopener"><b>@BotFather</b></a> → /newbot → скопіюй токен</li><li>Створи закритий канал і додай бота <b>адміністратором</b> (публікувати, редагувати, видаляти)</li><li>Встав токен сюди й натисни «Знайти канал»</li></ol>
+  <div class="f"><label>Токен бота</label><input name="tgToken" autocomplete="off" spellcheck="false" placeholder="123456:ABC…" value=""></div>
+  <div class="btns" style="margin:0 0 10px"><button type="button" class="btn ghost stockbtn" data-act="tg-find">${ic('search',13)} Знайти канал</button></div>
+  <div class="pick" id="tgChats"></div>
+  <div class="f"><label>Канал (знайдеться сам або впиши ID / @нік)</label><input name="tgChat" autocomplete="off" spellcheck="false" placeholder="-100… або @mychannel"></div>`}
   <div class="sec-t">Хто я на цьому пристрої</div>
   <div class="btns" style="margin-top:0">${meM()?`<span class="pick"><button type="button" data-act="people">${avHTML(meM())}${esc(meM().nick)}</button></span>`:''}<button type="button" class="btn ghost" data-act="whoami">${ic('user',14)} Змінити</button></div>
   <div class="sec-t">Дані</div>
@@ -921,6 +1031,10 @@ function settingsForm(){const r=R();
   <p class="hint" style="margin-top:14px">База: ${esc(S.owner)}/${esc(S.repo)}, гілка «${BR}», зашифровано AES-256.</p>`:`<div class="sec-t">Демо</div><button type="button" class="btn red" data-act="clear-demo">Почати з чистого аркуша</button> <button type="button" class="btn ghost" data-act="reset-demo">Повернути демо-дані</button>`}`,
   {onSave:d=>{if(S.mode==='github'&&d.np){if(d.np!==d.np2){toast('Паролі не збігаються');return false}if(d.np.length<10){toast('Пароль від 10 символів');return false}}
      D.rates=Object.assign({},D.rates,{cny:num(d.cny)||D.rates.cny,usd:num(d.usd)||D.rates.usd,auto:!!d.auto,u:Date.now()});
+     if(d.tgToken&&d.tgChat&&!tgOn()){const tok=d.tgToken.trim(),chat=d.tgChat.trim();(async()=>{try{const c=await tgCall(tok,'getChat',{chat_id:chat});const me=await tgCall(tok,'getMe',{});const mem=await tgCall(tok,'getChatMember',{chat_id:c.id,user_id:me.id});
+         if(mem.status!=='administrator'||(c.type==='channel'&&(!mem.can_post_messages||!mem.can_edit_messages))){toast('Зроби бота адміном каналу з правом публікувати й редагувати');return}
+         D.tg={token:tok,chat:String(c.id),title:c.title||chat,bot:me.username,u:Date.now()};persist();toast('Telegram підключено: '+(c.title||chat))}catch(e){toast('Telegram: '+tgErr(e))}})()}
+     else if(d.tgToken&&!d.tgChat&&!tgOn()){toast('Натисни «Знайти канал» або впиши ID каналу');return false}
      if(S.mode==='github'&&d.np){(async()=>{
        try{setSync('saving');const salt=crypto.getRandomValues(new Uint8Array(16));const key=await deriveKey(d.np,salt);const v=await getVault(true);const vault={v:1,salt:b64e(salt),tok:await encStr(key,S.token)};
          await gh(`${rp()}/contents/vault.json`,{method:'PUT',body:{message:'vault',content:btoa(JSON.stringify(vault)),branch:BR,sha:v.sha}});S.key=key;await pushData();await saveSession();setSync('ok');toast('Пароль змінено')}catch(e){setSync('err');toast('Не вдалося змінити пароль')}})()}
@@ -953,6 +1067,10 @@ document.addEventListener('click',e=>{
     case 'whoami':whoSheet(false);break;
     case 'pick-me':setMe(id);break;
     case 'rename':renameMember(id);break;
+    case 'tg-find':tgFind();break;
+    case 'tg-pick':{const f=$('#sform');if(f&&f.tgChat){f.tgChat.value=a.dataset.chat;$$('#tgChats button').forEach(x=>x.classList.toggle('sel',x===a));haptic()}}break;
+    case 'tg-test':tgCall(D.tg.token,'sendMessage',{chat_id:D.tg.chat,text:'✅ Mason CRM на звʼязку'}).then(()=>toast('Тест надіслано')).catch(e=>toast('Telegram: '+tgErr(e)));break;
+    case 'tg-off':D.tg=Object.assign({},{u:Date.now()});persist();closeSheet();toast('Telegram відключено');break;
     case 'refresh':refresh();break;
     case 'retry':if(S.sync==='err'){dirty=true;flush()}break;
     case 'nbu':updateRates().then(ok=>{if(ok){const f=$('#sform');if(f){f.cny.value=R().cny;f.usd.value=R().usd}}});break;
@@ -994,6 +1112,60 @@ addEventListener('scroll',()=>{const h=$('#topbar');if(h)h.classList.toggle('scr
   sh.addEventListener('touchend',()=>{if(!on)return;on=false;const vel=dy/Math.max(1,performance.now()-t0);sh.style.transition='';sc.style.opacity='';sh.style.transform='';
     if(dy>110||(dy>30&&vel>.55)){haptic();closeSheet()}},{passive:true});
 })();
+/* ============ photos (encrypted in GitHub, branch data) ============ */
+const PH={},PH_BLOB={};
+async function photoKey(){if(!D.pk){const k=await crypto.subtle.generateKey({name:'AES-GCM',length:256},true,['encrypt','decrypt']);D.pk=b64e(await crypto.subtle.exportKey('raw',k));persist()}
+  if(!photoKey.k||photoKey.raw!==D.pk){photoKey.k=await crypto.subtle.importKey('raw',b64d(D.pk),'AES-GCM',false,['encrypt','decrypt']);photoKey.raw=D.pk}return photoKey.k}
+async function compress(file,max=1600,q=.82){let src,w,h;try{src=await createImageBitmap(file,{imageOrientation:'from-image'});w=src.width;h=src.height}catch(_){const img=new Image();img.src=URL.createObjectURL(file);await img.decode();src=img;w=img.naturalWidth;h=img.naturalHeight}
+  const k=Math.min(1,max/Math.max(w,h));const c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext('2d').drawImage(src,0,0,c.width,c.height);
+  return await new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error('jpeg')),'image/jpeg',q))}
+async function savePhotoBlob(id,blob){PH_BLOB[id]=blob;if(S.mode==='demo')return;const key=await photoKey();const iv=crypto.getRandomValues(new Uint8Array(12));
+  const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,await blob.arrayBuffer()));const out=new Uint8Array(12+ct.length);out.set(iv);out.set(ct,12);
+  await gh(`${rp()}/contents/ph/${id}.bin`,{method:'PUT',body:{message:'photo',content:b64e(out),branch:BR}})}
+async function photoBlob(id){if(PH_BLOB[id])return PH_BLOB[id];if(S.mode==='demo')throw new Error('no photo');let buf=null;
+  try{const r=await fetch(`https://raw.githubusercontent.com/${S.owner}/${S.repo}/${BR}/ph/${id}.bin`,{cache:'force-cache'});if(r.ok)buf=new Uint8Array(await r.arrayBuffer())}catch(_){}
+  if(!buf){const r=await gh(`${rp()}/contents/ph/${id}.bin?ref=${BR}`);buf=b64d(r.content.replace(/\s/g,''))}
+  const key=await photoKey();const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(0,12)},key,buf.slice(12));return PH_BLOB[id]=new Blob([pt],{type:'image/jpeg'})}
+async function photoURL(id){if(PH[id])return PH[id];const b=await photoBlob(id);return PH[id]=URL.createObjectURL(b)}
+function loadThumbs(root){$$('[data-ph]',root).forEach(el=>{photoURL(el.dataset.ph).then(u=>{el.style.backgroundImage=`url("${u}")`;el.classList.remove('ld');el.textContent=''}).catch(()=>el.classList.remove('ld'))})}
+
+/* ============ telegram ============ */
+const tgOn=()=>!!(D&&D.tg&&D.tg.token&&D.tg.chat);
+const hx=t=>String(t??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function tgErr(e){const d=(e&&e.message)||'';return /Failed to fetch|NetworkError|Load failed/i.test(d)?'немає звʼязку з Telegram':/chat not found/i.test(d)?'канал не знайдено':/Unauthorized/i.test(d)?'невірний токен бота':/not enough rights|administrator/i.test(d)?'бот не адмін каналу':d}
+async function tgCall(token,method,params,files){const fd=new FormData();for(const[k,v]of Object.entries(params||{}))fd.append(k,typeof v==='object'?JSON.stringify(v):String(v));
+  for(const[k,b]of Object.entries(files||{}))fd.append(k,b,k+'.jpg');
+  const r=await fetch(`https://api.telegram.org/bot${token}/${method}`,{method:'POST',body:fd});const j=await r.json().catch(()=>({ok:false,description:'HTTP '+r.status}));
+  if(!j.ok){const e=new Error(j.description||'помилка');e.code=j.error_code;throw e}return j.result}
+const tg=(m,p,f)=>tgCall(D.tg.token,m,p,f);
+function tgCaption(p){const rows=sizeRows(p);const left=rows.reduce((a,x)=>a+Math.max(0,x.left),0);const L=[];
+  if(left<=0)L.push('❌ <b>SOLD OUT</b>');L.push(`<b>${hx(p.name)}</b>`);if(p.price)L.push(`💰 ${hx(money(num(p.price)))}`);L.push('');
+  if(rows.length===1&&!rows[0].s)L.push(left>0?`▫️ ${left} шт`:'▪️ немає');
+  else{L.push('<b>Розміри:</b>');rows.forEach(x=>L.push(x.left>0?`▫️ ${hx(x.s)} — ${x.left} шт`:`▪️ <s>${hx(x.s)}</s> — немає`))}
+  L.push('');L.push(`📦 В наявності: <b>${left} шт</b>`);if(p.note)L.push('📝 '+hx(p.note));return L.join('\n')}
+const stampCap=c=>{const d=new Date();return c+`\n<i>оновлено ${d.getDate()}.${String(d.getMonth()+1).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}</i>`};
+async function tgPublish(p){if(!tgOn())throw new Error('Telegram не підключено');const cap=tgCaption(p),full=stampCap(cap);const ph=(p.photos||[]).slice(0,10);let mids,kind='photo';
+  if(!ph.length){const m=await tg('sendMessage',{chat_id:D.tg.chat,text:full,parse_mode:'HTML'});mids=[m.message_id];kind='text'}
+  else if(ph.length===1){const m=await tg('sendPhoto',{chat_id:D.tg.chat,caption:full,parse_mode:'HTML'},{photo:await photoBlob(ph[0])});mids=[m.message_id]}
+  else{const files={};const media=[];for(let i=0;i<ph.length;i++){files['p'+i]=await photoBlob(ph[i]);media.push(Object.assign({type:'photo',media:'attach://p'+i},i===0?{caption:full,parse_mode:'HTML'}:{}))}
+    const ms=await tg('sendMediaGroup',{chat_id:D.tg.chat,media},files);mids=ms.map(m=>m.message_id)}
+  const rec=prodById(p.id)||p;rec.tg={chat:D.tg.chat,mid:mids[0],mids,kind,cap,at:Date.now()};rec.u=Date.now();persist();renderView(true)}
+async function tgUpdate(p){if(!p.tg||p.tg.lost||!tgOn())return;const cap=tgCaption(p);if(cap===p.tg.cap)return;
+  try{if(p.tg.kind==='text')await tg('editMessageText',{chat_id:p.tg.chat,message_id:p.tg.mid,text:stampCap(cap),parse_mode:'HTML'});
+      else await tg('editMessageCaption',{chat_id:p.tg.chat,message_id:p.tg.mid,caption:stampCap(cap),parse_mode:'HTML'})}
+  catch(e){if(/not modified/i.test(e.message)){}else if(/not found|MESSAGE_ID_INVALID|can't be edited/i.test(e.message)){p.tg=Object.assign({},p.tg,{lost:true});p.u=Date.now();persist();renderView(true);return}else throw e}
+  p.tg=Object.assign({},p.tg,{cap});p.u=Date.now();persist()}
+async function tgDelete(p){if(!p.tg)return;try{await tg('deleteMessages',{chat_id:p.tg.chat,message_ids:p.tg.mids||[p.tg.mid]})}finally{const rec=prodById(p.id);if(rec){rec.tg=null;rec.u=Date.now();persist()}}}
+let tgTimer=null,tgBusy=false;
+function scheduleTg(){if(!tgOn())return;clearTimeout(tgTimer);tgTimer=setTimeout(async()=>{if(tgBusy){scheduleTg();return}tgBusy=true;
+  try{for(const p of D.products.filter(x=>x.tg&&!x.tg.lost)){try{await tgUpdate(p)}catch(e){console.warn('tg',e)}}}finally{tgBusy=false}},1200)}
+async function tgFind(){const f=$('#sform');const tok=f&&f.tgToken?f.tgToken.value.trim():'';if(!tok){toast('Спершу встав токен бота');return}const box=$('#tgChats');box.innerHTML='<span class="muted">Шукаю…</span>';
+  try{const me=await tgCall(tok,'getMe',{});const ups=await tgCall(tok,'getUpdates',{allowed_updates:['my_chat_member','channel_post']});const m=new Map();
+    for(const u of ups){const c=(u.my_chat_member&&u.my_chat_member.chat)||(u.channel_post&&u.channel_post.chat);if(c&&(c.type==='channel'||c.type==='supergroup'))m.set(String(c.id),c.title||String(c.id))}
+    if(!m.size){box.innerHTML=`<span class="hint">Бот @${hx(me.username)} поки не бачить каналів. Додай його адміном у канал (або напиши в канал будь-що) і натисни «Знайти» ще раз.</span>`;return}
+    box.innerHTML=[...m].map(([id,t])=>`<button type="button" data-act="tg-pick" data-chat="${esc(id)}">${ic('send',13)} ${esc(t)}</button>`).join('');if(m.size===1)box.querySelector('button').click()}
+  catch(e){box.innerHTML=`<span class="hint" style="color:var(--red)">${esc(tgErr(e))}</span>`}}
+
 /* ============ people / presence ============ */
 const meM=()=>D&&D.members.find(m=>m.id===S.me);
 const memberBy=id=>D.members.find(m=>m.id===id);
