@@ -1226,9 +1226,16 @@ let tgTimer=null,tgBusy=false;
 function scheduleTg(){if(!tgOn())return;clearTimeout(tgTimer);tgTimer=setTimeout(async()=>{if(tgBusy){scheduleTg();return}tgBusy=true;
   try{for(const p of D.products.filter(x=>x.tg&&!x.tg.lost)){try{await tgUpdate(p)}catch(e){console.warn('tg',e)}}}finally{tgBusy=false}},1200)}
 async function tgFind(){const f=$('#sform');const tok=f&&f.tgToken?cleanToken(f.tgToken.value):'';if(!tok){toast('Спершу встав токен бота');return}const box=$('#tgChats');box.innerHTML='<span class="muted">Шукаю…</span>';
-  try{const me=await tgCall(tok,'getMe',{});const ups=await tgCall(tok,'getUpdates',{allowed_updates:['my_chat_member','channel_post']});const m=new Map();
-    for(const u of ups){const c=(u.my_chat_member&&u.my_chat_member.chat)||(u.channel_post&&u.channel_post.chat);if(c&&['channel','supergroup','group'].includes(c.type))m.set(String(c.id),(c.type==='channel'?'':'👥 ')+(c.title||String(c.id)))}
-    if(!m.size){box.innerHTML=`<span class="hint">Бот @${hx(me.username)} поки не бачить каналів. Додай його адміном у канал (або напиши в канал будь-що) і натисни «Знайти» ще раз.</span>`;return}
+  try{const me=await tgCall(tok,'getMe',{});
+    let ups;try{ups=await tgCall(tok,'getUpdates',{allowed_updates:['message','edited_message','channel_post','edited_channel_post','my_chat_member']})}
+    catch(e){if(e.code===409||/webhook/i.test(e.message)){box.innerHTML=`<span class="hint" style="color:var(--red)">Бот @${hx(me.username)} уже підключений до іншого сервісу (вебхук), тому не бачить нових чатів. Створи для бази окремого бота в @BotFather або впиши ID групи вручну нижче.</span>`;return}throw e}
+    const m=new Map();
+    for(const u of ups){for(const k of['message','edited_message','channel_post','edited_channel_post','my_chat_member']){const c=u[k]&&u[k].chat;if(c&&['channel','supergroup','group'].includes(c.type))m.set(String(c.id),(c.type==='channel'?'':'👥 ')+(c.title||String(c.id)))}
+      const mig=u.message&&u.message.migrate_to_chat_id;if(mig)m.delete(String(u.message.chat.id))}
+    if(!m.size){box.innerHTML=`<div class="hint">Бот @${hx(me.username)} ще не бачить жодного чату. Зроби одне з цього й натисни «Знайти канал» ще раз:
+      <br>• <b>група:</b> напиши в ній <b>/start@${hx(me.username)}</b>
+      <br>• <b>канал:</b> переконайся, що бот там адмін, і опублікуй у каналі будь-яке повідомлення
+      <br>• або видали бота з чату й додай знову</div>`;return}
     box.innerHTML=[...m].map(([id,t])=>`<button type="button" data-act="tg-pick" data-chat="${esc(id)}">${ic('send',13)} ${esc(t)}</button>`).join('');if(m.size===1)box.querySelector('button').click()}
   catch(e){box.innerHTML=`<span class="hint" style="color:var(--red)">${esc(tgErr(e))}</span>`}}
 
