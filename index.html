@@ -519,6 +519,10 @@ async function gh(path,opt={}){
   return r.status===204?null:r.json();
 }
 const rp=()=>`/repos/${S.owner}/${S.repo}`;
+/* усі записи в GitHub — строго по черзі: паралельні коміти в одну гілку GitHub відхиляє (409) */
+let ghQ=Promise.resolve();
+function ghW(path,opt){const run=()=>gh(path,opt);const pr=ghQ.then(run,run);ghQ=pr.catch(()=>{});return pr}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function getVault(auth){
   if(!auth){
     /* raw.githubusercontent: без ліміту 60 запитів/год, який ламається на мобільних мережах зі спільною IP */
@@ -530,7 +534,7 @@ async function getVault(auth){
   const r=await gh(`${rp()}/contents/vault.json?ref=${BR}&t=${Date.now()}`,{noAuth:!auth});return{json:JSON.parse(atob(r.content.replace(/\s/g,''))),sha:r.sha}}
 function netMsg(e){return e&&e.status===403?'GitHub тимчасово обмежив запити з цієї мережі. Спробуй через Wi-Fi або за кілька хвилин.':e&&e.status?'GitHub відповів помилкою '+e.status+'. Спробуй ще раз.':'Немає звʼязку з GitHub. Перевір інтернет і спробуй ще раз.'}
 async function pullData(){const r=await gh(`${rp()}/contents/data.enc?ref=${BR}&t=${Date.now()}`);S.sha=r.sha;let c=r.content;if(!c){c=(await gh(`${rp()}/git/blobs/${r.sha}`)).content}const o=JSON.parse(atob(c.replace(/\s/g,'')));return normalize(JSON.parse(await decStr(S.key,o)))}
-async function pushData(){const o=await encStr(S.key,JSON.stringify(D));const body={message:'update '+new Date().toISOString(),content:btoa(JSON.stringify(o)),branch:BR};if(S.sha)body.sha=S.sha;const r=await gh(`${rp()}/contents/data.enc`,{method:'PUT',body});S.sha=r.content.sha}
+async function pushData(){const o=await encStr(S.key,JSON.stringify(D));const body={message:'update '+new Date().toISOString(),content:btoa(JSON.stringify(o)),branch:BR};if(S.sha)body.sha=S.sha;const r=await ghW(`${rp()}/contents/data.enc`,{method:'PUT',body});S.sha=r.content.sha}
 function detectRepo(){
   const q=new URLSearchParams(location.search);
   if(q.has('demo'))return null;
@@ -1001,7 +1005,7 @@ function prodForm(id,prefill){const p=id?prodById(id):Object.assign({sizes:[{s:'
        closeSheet();done(id?'Збережено':'Товар на складі');
        if(!id&&d.pub&&tgOn())tgPublish(rec).then(()=>toast('Опубліковано в Telegram')).catch(e=>toast('Telegram: '+tgErr(e)));
        if(photosChanged)setTimeout(()=>toast('Фото змінились — опублікуй заново'),2300);
-     }catch(e){console.error(e);btn.disabled=false;btn.textContent='Зберегти';setSync('err');toast('Не вдалося зберегти фото')}})();
+     }catch(e){console.error(e);btn.disabled=false;btn.textContent='Зберегти';setSync('err');toast('Не вдалося зберегти фото'+(e&&e.status?' (GitHub '+e.status+')':e&&e.message?' ('+e.message+')':'')+'. Натисни «Зберегти» ще раз')}})();
      return false},
    hist:id,onDelete:id?()=>{if(so>0){toast('Цей товар уже є в продажах');return}const pp=prodById(id);if(pp&&pp.tg&&!pp.tg.lost&&tgOn())tgDelete(pp).catch(()=>{});remove('products',id);closeSheet();done('Товар видалено')}:null,
    onMount:sh=>{const f=$('#sform');
@@ -1091,7 +1095,7 @@ function settingsForm(){const r=R();
      else if(d.tgToken&&!d.tgChat&&!tgOn()){toast('Натисни «Знайти канал» або впиши ID каналу');return false}
      if(S.mode==='github'&&d.np){(async()=>{
        try{setSync('saving');const salt=crypto.getRandomValues(new Uint8Array(16));const key=await deriveKey(d.np,salt);const v=await getVault(true);const vault={v:1,salt:b64e(salt),tok:await encStr(key,S.token)};
-         await gh(`${rp()}/contents/vault.json`,{method:'PUT',body:{message:'vault',content:btoa(JSON.stringify(vault)),branch:BR,sha:v.sha}});S.key=key;await pushData();await saveSession();setSync('ok');toast('Пароль змінено')}catch(e){setSync('err');toast('Не вдалося змінити пароль')}})()}
+         await ghW(`${rp()}/contents/vault.json`,{method:'PUT',body:{message:'vault',content:btoa(JSON.stringify(vault)),branch:BR,sha:v.sha}});S.key=key;await pushData();await saveSession();setSync('ok');toast('Пароль змінено')}catch(e){setSync('err');toast('Не вдалося змінити пароль')}})()}
      persist();renderView(true);if(!d.np)toast('Збережено')}})}
 function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 function exportCSV(){const rows=[['Дата','Клієнт','Контакт','Товар','Розмір','К-сть','Ціна','Сума','Оплата','Статус','ТТН']];for(const s of filteredSales()){const p=prodById(s.productId);rows.push([fdate(s.date),s.client,s.contact,p?p.name:s.item,s.size,qtyOf(s),num(s.price),saleSum(s),PAY[s.pay]||'',(SALE_ST[s.status]||[''])[0],s.ttn])}
@@ -1180,7 +1184,9 @@ async function compress(file,max=1600,q=.82){let src,w,h;try{src=await createIma
   return await new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error('jpeg')),'image/jpeg',q))}
 async function savePhotoBlob(id,blob){PH_BLOB[id]=blob;if(S.mode==='demo')return;const key=await photoKey();const iv=crypto.getRandomValues(new Uint8Array(12));
   const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,await blob.arrayBuffer()));const out=new Uint8Array(12+ct.length);out.set(iv);out.set(ct,12);
-  await gh(`${rp()}/contents/ph/${id}.bin`,{method:'PUT',body:{message:'photo',content:b64e(out),branch:BR}})}
+  const body={message:'photo',content:b64e(out),branch:BR};
+  for(let a=0;;a++){try{await ghW(`${rp()}/contents/ph/${id}.bin`,{method:'PUT',body});return}
+    catch(e){if(e.status===422&&/sha/i.test(JSON.stringify(e.body||'')))return;if(a<3&&(e.status===409||e.status>=500||!e.status)){await sleep(700*(a+1));continue}throw e}}}
 async function photoBlob(id){if(PH_BLOB[id])return PH_BLOB[id];if(S.mode==='demo')throw new Error('no photo');let buf=null;
   try{const r=await fetch(`https://raw.githubusercontent.com/${S.owner}/${S.repo}/${BR}/ph/${id}.bin`,{cache:'force-cache'});if(r.ok)buf=new Uint8Array(await r.arrayBuffer())}catch(_){}
   if(!buf){const r=await gh(`${rp()}/contents/ph/${id}.bin?ref=${BR}`);buf=b64d(r.content.replace(/\s/g,''))}
@@ -1301,7 +1307,7 @@ async function beat(){
     try{const r=await gh(`${rp()}/contents/presence.enc?ref=${BR}&t=${Date.now()}`);sha=r.sha;try{pres=JSON.parse(await decStr(S.key,JSON.parse(atob(r.content.replace(/\s/g,'')))))}catch(_){pres={}}}catch(e){if(e.status!==404)throw e}
     pres[S.me]={t:Date.now(),dev:devName()};S.presence=pres;renderPeople();
     const o=await encStr(S.key,JSON.stringify(pres));const body={message:'presence',content:btoa(JSON.stringify(o)),branch:BR};if(sha)body.sha=sha;
-    await gh(`${rp()}/contents/presence.enc`,{method:'PUT',body});
+    await ghW(`${rp()}/contents/presence.enc`,{method:'PUT',body});
   }catch(e){}finally{beating=false}
   refresh(true);
 }
