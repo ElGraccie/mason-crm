@@ -1068,11 +1068,11 @@ function settingsForm(){const r=R();
   <button type="button" class="btn ghost" data-act="nbu" style="margin:8px 0 4px">${ic('refresh',14)} Оновити курс зараз</button>
   <div class="sec-t">Telegram-канал</div>
   ${tgOn()?`<div class="tgbox"><b>${ic('send',15)} Підключено: ${esc(D.tg.title||D.tg.chat)}</b><small>Товари можна публікувати з картки товару. Розміри в постах оновлюються самі.</small><div class="btns"><button type="button" class="btn ghost stockbtn" data-act="tg-test">Надіслати тест</button><button type="button" class="btn red stockbtn" data-act="tg-off">Відключити</button></div></div>`:`
-  <ol class="steps"><li>Напиши <a href="https://t.me/BotFather" target="_blank" rel="noopener"><b>@BotFather</b></a> → /newbot → скопіюй токен</li><li>Створи закритий канал і додай бота <b>адміністратором</b> (публікувати, редагувати, видаляти)</li><li>Встав токен сюди й натисни «Знайти канал»</li></ol>
+  <ol class="steps"><li>Напиши <a href="https://t.me/BotFather" target="_blank" rel="noopener"><b>@BotFather</b></a> → /newbot → скопіюй токен</li><li>Додай бота в закритий <b>канал</b> адміністратором (публікувати, редагувати, видаляти) або в <b>групу</b> (там достатньо просто додати; адмін — щоб міг видаляти старі пости)</li><li>Встав токен сюди й натисни «Знайти канал»</li></ol>
   <div class="f"><label>Токен бота</label><input name="tgToken" autocomplete="off" spellcheck="false" placeholder="123456:ABC…" value=""></div>
   <div class="btns" style="margin:0 0 10px"><button type="button" class="btn ghost stockbtn" data-act="tg-find">${ic('search',13)} Знайти канал</button></div>
   <div class="pick" id="tgChats"></div>
-  <div class="f"><label>Канал (знайдеться сам або впиши ID / @нік)</label><input name="tgChat" autocomplete="off" spellcheck="false" placeholder="-100… або @mychannel"></div>`}
+  <div class="f"><label>Канал або група (знайдеться сам або впиши ID / @нік)</label><input name="tgChat" autocomplete="off" spellcheck="false" placeholder="-100… або @mychannel"></div>`}
   <div class="sec-t">Хто я на цьому пристрої</div>
   <div class="btns" style="margin-top:0">${meM()?`<span class="pick"><button type="button" data-act="people">${avHTML(meM())}${esc(meM().nick)}</button></span>`:''}<button type="button" class="btn ghost" data-act="whoami">${ic('user',14)} Змінити</button></div>
   <div class="sec-t">Дані</div>
@@ -1085,8 +1085,9 @@ function settingsForm(){const r=R();
   {onSave:d=>{if(S.mode==='github'&&d.np){if(d.np!==d.np2){toast('Паролі не збігаються');return false}if(d.np.length<10){toast('Пароль від 10 символів');return false}}
      D.rates=Object.assign({},D.rates,{cny:num(d.cny)||D.rates.cny,usd:num(d.usd)||D.rates.usd,auto:!!d.auto,u:Date.now()});
      if(d.tgToken&&d.tgChat&&!tgOn()){const tok=cleanToken(d.tgToken),chat=cleanChat(d.tgChat);(async()=>{try{const c=await tgCall(tok,'getChat',{chat_id:chat});const me=await tgCall(tok,'getMe',{});const mem=await tgCall(tok,'getChatMember',{chat_id:c.id,user_id:me.id});
-         if(mem.status!=='administrator'||(c.type==='channel'&&(!mem.can_post_messages||!mem.can_edit_messages))){toast('Зроби бота адміном каналу з правом публікувати й редагувати');return}
-         D.tg={token:tok,chat:String(c.id),title:c.title||chat,bot:me.username,u:Date.now()};persist();toast('Telegram підключено: '+(c.title||chat))}catch(e){toast('Telegram: '+tgErr(e))}})()}
+         if(c.type==='channel'){if(mem.status!=='administrator'||!mem.can_post_messages||!mem.can_edit_messages){toast('Зроби бота адміном каналу з правом публікувати й редагувати');return}}
+         else if(['left','kicked'].includes(mem.status)||(mem.status==='restricted'&&!mem.can_send_messages)){toast('Додай бота в групу й дозволь йому писати');return}
+         D.tg={token:tok,chat:String(c.id),title:c.title||chat,type:c.type,bot:me.username,u:Date.now()};persist();toast('Telegram підключено: '+(c.title||chat))}catch(e){toast('Telegram: '+tgErr(e))}})()}
      else if(d.tgToken&&!d.tgChat&&!tgOn()){toast('Натисни «Знайти канал» або впиши ID каналу');return false}
      if(S.mode==='github'&&d.np){(async()=>{
        try{setSync('saving');const salt=crypto.getRandomValues(new Uint8Array(16));const key=await deriveKey(d.np,salt);const v=await getVault(true);const vault={v:1,salt:b64e(salt),tok:await encStr(key,S.token)};
@@ -1200,8 +1201,9 @@ async function tgCall(token,method,params,files){token=cleanToken(token);const u
   else opt={method:'GET'};
   let r;try{r=await fetch(url,opt)}catch(e){throw new Error('Failed to fetch')}
   const txt=await r.text();let j;try{j=JSON.parse(txt)}catch(_){j={ok:false,error_code:r.status,description:'HTTP '+r.status+' ('+method+')'}}
-  if(!j.ok){const e=new Error(j.description||'помилка');e.code=j.error_code;e.method=method;throw e}return j.result}
-const tg=(m,p,f)=>tgCall(D.tg.token,m,p,f);
+  if(!j.ok){const e=new Error(j.description||'помилка');e.code=j.error_code;e.method=method;e.migrate=j.parameters&&j.parameters.migrate_to_chat_id;throw e}return j.result}
+async function tg(m,p,f){try{return await tgCall(D.tg.token,m,p,f)}catch(e){
+  if(e.migrate&&p&&String(p.chat_id)===String(D.tg.chat)){D.tg=Object.assign({},D.tg,{chat:String(e.migrate),type:'supergroup',u:Date.now()});persist();return tgCall(D.tg.token,m,Object.assign({},p,{chat_id:D.tg.chat}),f)}throw e}}
 function tgCaption(p){const rows=sizeRows(p);const left=rows.reduce((a,x)=>a+Math.max(0,x.left),0);const L=[];
   if(left<=0)L.push('❌ <b>SOLD OUT</b>');L.push(`<b>${hx(p.name)}</b>`);if(p.price)L.push(`💰 ${hx(money(num(p.price)))}`);L.push('');
   if(rows.length===1&&!rows[0].s)L.push(left>0?`▫️ ${left} шт`:'▪️ немає');
@@ -1225,7 +1227,7 @@ function scheduleTg(){if(!tgOn())return;clearTimeout(tgTimer);tgTimer=setTimeout
   try{for(const p of D.products.filter(x=>x.tg&&!x.tg.lost)){try{await tgUpdate(p)}catch(e){console.warn('tg',e)}}}finally{tgBusy=false}},1200)}
 async function tgFind(){const f=$('#sform');const tok=f&&f.tgToken?cleanToken(f.tgToken.value):'';if(!tok){toast('Спершу встав токен бота');return}const box=$('#tgChats');box.innerHTML='<span class="muted">Шукаю…</span>';
   try{const me=await tgCall(tok,'getMe',{});const ups=await tgCall(tok,'getUpdates',{allowed_updates:['my_chat_member','channel_post']});const m=new Map();
-    for(const u of ups){const c=(u.my_chat_member&&u.my_chat_member.chat)||(u.channel_post&&u.channel_post.chat);if(c&&(c.type==='channel'||c.type==='supergroup'))m.set(String(c.id),c.title||String(c.id))}
+    for(const u of ups){const c=(u.my_chat_member&&u.my_chat_member.chat)||(u.channel_post&&u.channel_post.chat);if(c&&['channel','supergroup','group'].includes(c.type))m.set(String(c.id),(c.type==='channel'?'':'👥 ')+(c.title||String(c.id)))}
     if(!m.size){box.innerHTML=`<span class="hint">Бот @${hx(me.username)} поки не бачить каналів. Додай його адміном у канал (або напиши в канал будь-що) і натисни «Знайти» ще раз.</span>`;return}
     box.innerHTML=[...m].map(([id,t])=>`<button type="button" data-act="tg-pick" data-chat="${esc(id)}">${ic('send',13)} ${esc(t)}</button>`).join('');if(m.size===1)box.querySelector('button').click()}
   catch(e){box.innerHTML=`<span class="hint" style="color:var(--red)">${esc(tgErr(e))}</span>`}}
