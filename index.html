@@ -1084,7 +1084,7 @@ function settingsForm(){const r=R();
   <p class="hint" style="margin-top:14px">База: ${esc(S.owner)}/${esc(S.repo)}, гілка «${BR}», зашифровано AES-256.</p>`:`<div class="sec-t">Демо</div><button type="button" class="btn red" data-act="clear-demo">Почати з чистого аркуша</button> <button type="button" class="btn ghost" data-act="reset-demo">Повернути демо-дані</button>`}`,
   {onSave:d=>{if(S.mode==='github'&&d.np){if(d.np!==d.np2){toast('Паролі не збігаються');return false}if(d.np.length<10){toast('Пароль від 10 символів');return false}}
      D.rates=Object.assign({},D.rates,{cny:num(d.cny)||D.rates.cny,usd:num(d.usd)||D.rates.usd,auto:!!d.auto,u:Date.now()});
-     if(d.tgToken&&d.tgChat&&!tgOn()){const tok=d.tgToken.trim(),chat=d.tgChat.trim();(async()=>{try{const c=await tgCall(tok,'getChat',{chat_id:chat});const me=await tgCall(tok,'getMe',{});const mem=await tgCall(tok,'getChatMember',{chat_id:c.id,user_id:me.id});
+     if(d.tgToken&&d.tgChat&&!tgOn()){const tok=cleanToken(d.tgToken),chat=cleanChat(d.tgChat);(async()=>{try{const c=await tgCall(tok,'getChat',{chat_id:chat});const me=await tgCall(tok,'getMe',{});const mem=await tgCall(tok,'getChatMember',{chat_id:c.id,user_id:me.id});
          if(mem.status!=='administrator'||(c.type==='channel'&&(!mem.can_post_messages||!mem.can_edit_messages))){toast('Зроби бота адміном каналу з правом публікувати й редагувати');return}
          D.tg={token:tok,chat:String(c.id),title:c.title||chat,bot:me.username,u:Date.now()};persist();toast('Telegram підключено: '+(c.title||chat))}catch(e){toast('Telegram: '+tgErr(e))}})()}
      else if(d.tgToken&&!d.tgChat&&!tgOn()){toast('Натисни «Знайти канал» або впиши ID каналу');return false}
@@ -1190,11 +1190,17 @@ function loadThumbs(root){$$('[data-ph]',root).forEach(el=>{photoURL(el.dataset.
 /* ============ telegram ============ */
 const tgOn=()=>!!(D&&D.tg&&D.tg.token&&D.tg.chat);
 const hx=t=>String(t??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-function tgErr(e){const d=(e&&e.message)||'';return /Failed to fetch|NetworkError|Load failed/i.test(d)?'немає звʼязку з Telegram':/chat not found/i.test(d)?'канал не знайдено':/Unauthorized/i.test(d)?'невірний токен бота':/not enough rights|administrator/i.test(d)?'бот не адмін каналу':d}
-async function tgCall(token,method,params,files){const fd=new FormData();for(const[k,v]of Object.entries(params||{}))fd.append(k,typeof v==='object'?JSON.stringify(v):String(v));
-  for(const[k,b]of Object.entries(files||{}))fd.append(k,b,k+'.jpg');
-  const r=await fetch(`https://api.telegram.org/bot${token}/${method}`,{method:'POST',body:fd});const j=await r.json().catch(()=>({ok:false,description:'HTTP '+r.status}));
-  if(!j.ok){const e=new Error(j.description||'помилка');e.code=j.error_code;throw e}return j.result}
+function tgErr(e){const d=(e&&e.message)||'';if(/^HTTP 4\d\d/.test(d))return 'Telegram не прийняв запит ('+d+'). Перевір токен: тільки «цифри:літери», без пробілів.';if(/^Not Found$/i.test(d))return 'невірний токен бота (перевір, що скопіював повністю)';if(/chat_id is empty/i.test(d))return 'не вибрано канал';return /Failed to fetch|NetworkError|Load failed/i.test(d)?'немає звʼязку з Telegram':/chat not found/i.test(d)?'канал не знайдено':/Unauthorized/i.test(d)?'невірний токен бота':/not enough rights|administrator/i.test(d)?'бот не адмін каналу':d}
+function cleanToken(t){const m=String(t||'').match(/\d{5,}:[A-Za-z0-9_-]{30,}/);return m?m[0]:String(t||'').trim()}
+function cleanChat(c){c=String(c||'').trim();const m=c.match(/t(?:elegram)?\.me\/([A-Za-z0-9_]{4,})\/?$/);if(m&&!c.includes('/+')&&!c.includes('joinchat'))return '@'+m[1];if(/^[A-Za-z][A-Za-z0-9_]{3,}$/.test(c))return '@'+c;return c}
+async function tgCall(token,method,params,files){token=cleanToken(token);const url=`https://api.telegram.org/bot${token}/${method}`;let opt;
+  const enc=v=>typeof v==='object'?JSON.stringify(v):String(v);
+  if(files&&Object.keys(files).length){const fd=new FormData();for(const[k,v]of Object.entries(params||{}))fd.append(k,enc(v));for(const[k,b]of Object.entries(files))fd.append(k,b,k+'.jpg');opt={method:'POST',body:fd}}
+  else if(params&&Object.keys(params).length){const q=new URLSearchParams();for(const[k,v]of Object.entries(params))q.append(k,enc(v));opt={method:'POST',body:q}}
+  else opt={method:'GET'};
+  let r;try{r=await fetch(url,opt)}catch(e){throw new Error('Failed to fetch')}
+  const txt=await r.text();let j;try{j=JSON.parse(txt)}catch(_){j={ok:false,error_code:r.status,description:'HTTP '+r.status+' ('+method+')'}}
+  if(!j.ok){const e=new Error(j.description||'помилка');e.code=j.error_code;e.method=method;throw e}return j.result}
 const tg=(m,p,f)=>tgCall(D.tg.token,m,p,f);
 function tgCaption(p){const rows=sizeRows(p);const left=rows.reduce((a,x)=>a+Math.max(0,x.left),0);const L=[];
   if(left<=0)L.push('❌ <b>SOLD OUT</b>');L.push(`<b>${hx(p.name)}</b>`);if(p.price)L.push(`💰 ${hx(money(num(p.price)))}`);L.push('');
@@ -1217,7 +1223,7 @@ async function tgDelete(p){if(!p.tg)return;logAct('tgdel','products',p);try{awai
 let tgTimer=null,tgBusy=false;
 function scheduleTg(){if(!tgOn())return;clearTimeout(tgTimer);tgTimer=setTimeout(async()=>{if(tgBusy){scheduleTg();return}tgBusy=true;
   try{for(const p of D.products.filter(x=>x.tg&&!x.tg.lost)){try{await tgUpdate(p)}catch(e){console.warn('tg',e)}}}finally{tgBusy=false}},1200)}
-async function tgFind(){const f=$('#sform');const tok=f&&f.tgToken?f.tgToken.value.trim():'';if(!tok){toast('Спершу встав токен бота');return}const box=$('#tgChats');box.innerHTML='<span class="muted">Шукаю…</span>';
+async function tgFind(){const f=$('#sform');const tok=f&&f.tgToken?cleanToken(f.tgToken.value):'';if(!tok){toast('Спершу встав токен бота');return}const box=$('#tgChats');box.innerHTML='<span class="muted">Шукаю…</span>';
   try{const me=await tgCall(tok,'getMe',{});const ups=await tgCall(tok,'getUpdates',{allowed_updates:['my_chat_member','channel_post']});const m=new Map();
     for(const u of ups){const c=(u.my_chat_member&&u.my_chat_member.chat)||(u.channel_post&&u.channel_post.chat);if(c&&(c.type==='channel'||c.type==='supergroup'))m.set(String(c.id),c.title||String(c.id))}
     if(!m.size){box.innerHTML=`<span class="hint">Бот @${hx(me.username)} поки не бачить каналів. Додай його адміном у канал (або напиши в канал будь-що) і натисни «Знайти» ще раз.</span>`;return}
