@@ -68,6 +68,9 @@ header.top{display:flex;align-items:center;gap:14px;max-width:1280px;margin:0 au
 @keyframes pulse{50%{opacity:.35}}
 .me{display:flex;align-items:center;gap:8px;padding:3px 10px 3px 3px;border-radius:99px;background:var(--card);box-shadow:var(--sh);font-weight:700;font-size:13px}
 .av{width:34px;height:34px;flex:none;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:12px;color:#fff;background:var(--c,#2D5BFF)}
+.store{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;border-radius:99px;background:var(--card);box-shadow:var(--sh);font-weight:700;font-size:13px;text-decoration:none;white-space:nowrap;transition:background .2s,color .2s,transform .25s var(--ease)}
+.store:hover{background:var(--pill);color:var(--pillInk)}.store:active{transform:scale(.94)}
+.store svg:last-child{opacity:.5}
 .people{display:flex;align-items:center;padding:3px 10px 3px 3px;border-radius:99px;background:var(--card);box-shadow:var(--sh);gap:8px;font-weight:700;font-size:13px}
 .people .stack{display:flex}
 .people .stack .av{width:30px;height:30px;font-size:11px;border:2px solid var(--card);position:relative;margin-left:-9px;transition:transform .3s var(--ease)}
@@ -367,7 +370,9 @@ header.top{display:flex;align-items:center;gap:14px;max-width:1280px;margin:0 au
 .view{animation:viewIn .5s cubic-bezier(.2,.9,.3,1)}
 @keyframes viewIn{from{opacity:0;transform:translateY(8px)}}
 
+@media(max-width:1240px){.store{width:36px;padding:0;justify-content:center}.store span,.store svg:last-child{display:none}.people>span{display:none}.people{padding:3px}.sync span{display:none}}
 @media(max-width:1060px){
+  .nav button{font-size:0;gap:0;padding:9px 12px}.nav button svg{width:17px;height:17px}
   .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .span3,.span4{grid-column:span 2}
   .nav button{padding:8px 11px}
@@ -380,6 +385,7 @@ header.top{display:flex;align-items:center;gap:14px;max-width:1280px;margin:0 au
   .tools{margin-left:auto}
   .me span:not(.av){display:none}.me{padding:3px}
   .people{padding:3px}.people>span{display:none}
+  #tseg,[data-act=refresh]{display:none}
   .tools{gap:6px}
   .sync span{display:none}
   .bnav{display:flex;position:fixed;z-index:40;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));padding:6px;border-radius:24px;background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(18px) saturate(1.6);-webkit-backdrop-filter:blur(18px) saturate(1.6);box-shadow:0 10px 30px rgba(0,0,0,.14),0 0 0 1px var(--line)}
@@ -460,6 +466,7 @@ ret:'<path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>',
 logout:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
 dl:'<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',
 ul:'<path d="M12 21V9M7 14l5-5 5 5M5 3h14"/>',
+shop:'<path d="M3 9 4.5 4h15L21 9"/><path d="M4 9v11h16V9"/><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M10 20v-5h4v5"/>',
 clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
 pen:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
 trash:'<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>'
@@ -682,11 +689,13 @@ function renderSetup(){
 }
 
 /* ============ shell ============ */
+const STORE_URL='https://elgraccie.github.io/mason-club/';
 const TABS=[['home','Огляд','home'],['sales','Продажі','bag'],['stock','Склад','box'],['buys','Закупівлі','truck'],['exps','Витрати','wallet']];
 function startApp(){
   $('#app').innerHTML=`<div class="topbar" id="topbar"><header class="top">${LOGO}
     <nav class="nav" id="nav">${TABS.map(([k,l,i])=>`<button data-tab="${k}">${ic(i,16)}${l}</button>`).join('')}<i class="ind"></i></nav>
     <div class="tools">
+      <a class="store" href="${STORE_URL}" target="_blank" rel="noopener" aria-label="Відкрити магазин Mason Store">${ic('shop',16)}<span>Mason Store</span>${ic('ext',12)}</a>
       <div class="sync" id="sync" data-act="retry"><i></i><span></span></div>
       <div class="tseg" id="tseg"><button data-theme-set="light" aria-label="Світла тема">${ic('sun',16)}</button><button data-theme-set="dark" aria-label="Темна тема">${ic('moon',15)}</button><i class="ind"></i></div>
       ${S.mode==='github'?`<button class="iconbtn" data-act="refresh" aria-label="Оновити">${ic('refresh',16)}</button>`:''}
@@ -1051,7 +1060,9 @@ async function updateRates(silent){try{const r=await fetch('https://bank.gov.ua/
   D.rates=Object.assign({},D.rates,{usd:+usd.toFixed(2),cny:+cny.toFixed(2),fetched:Date.now(),u:Date.now()});persist();if(!silent)toast(`Курс НБУ: $ ${D.rates.usd} · ¥ ${D.rates.cny}`);return true}catch(e){if(!silent)toast('Не вдалося взяти курс НБУ');return false}}
 function settingsForm(){const r=R();
   openSheet('Налаштування',`
-  <div class="sec-t" style="margin-top:0">Курс валют</div>
+  <div class="sec-t" style="margin-top:0">Тема</div>
+  ${seg('themeSel',[['light','☀︎ Світла'],['dark','☾ Темна']],document.documentElement.dataset.theme,false)}
+  <div class="sec-t">Курс валют</div>
   <div class="row2">${field('₴ за 1 ¥','cny',r.cny,'number')}${field('₴ за 1 $','usd',r.usd,'number')}</div>
   <label class="sw"><input type="checkbox" name="auto" ${r.auto?'checked':''}><i></i><span>Брати курс НБУ автоматично<small>підставляється в нові закупівлі</small></span></label>
   <button type="button" class="btn ghost" data-act="nbu" style="margin:8px 0 4px">${ic('refresh',14)} Оновити курс зараз</button>
@@ -1128,6 +1139,7 @@ document.addEventListener('click',e=>{
   }
 });
 document.addEventListener('change',e=>{if(e.target.id==='restore'){const f=e.target.files[0];if(!f)return;f.text().then(t=>{const d=parse(t);if(!d||!Array.isArray(d.sales)){toast('Це не резервна копія');return}D=normalize(d);D.u=Date.now();persist();closeSheet();renderView();toast('Відновлено з копії')})}});
+document.addEventListener('segchange',e=>{if(e.detail.name==='themeSel'){applyTheme(e.detail.value);moveInd($('#tseg'),$(`#tseg [data-theme-set="${e.detail.value}"]`))}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheetCtx!==null&&!sheetCtx.locked&&$('#sheet').classList.contains('open'))closeSheet()});
 /* ============ feel: haptics, gestures, header ============ */
 const haptic=(()=>{let lbl=null;return()=>{try{if(navigator.vibrate){navigator.vibrate(8);return}
