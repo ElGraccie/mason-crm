@@ -298,6 +298,16 @@ html.lite .pix.go span{animation:none;opacity:1}
 .tgbox .btns{margin-top:10px}
 .szpick{margin:-4px 0 12px}
 .waitt{color:var(--amber);font-weight:700}
+.sellbtn{display:inline-flex;align-items:center;gap:5px;margin-top:6px;padding:5px 10px;border-radius:99px;background:var(--blueSoft);color:var(--blue);font-size:12px;font-weight:800;transition:background .2s,color .2s,transform .25s var(--ease)}
+.sellbtn:hover{background:var(--blue);color:#fff}.sellbtn:active{transform:scale(.92)}
+.tplr{display:flex;align-items:flex-start;gap:12px;width:100%;text-align:left;padding:12px 6px;border-radius:14px;transition:background .2s}
+.tplr+.tplr{border-top:1px solid var(--line)}.tplr:hover{background:var(--soft)}
+.tplr .td-ic{width:36px;height:36px}
+.tplr small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line}
+#tplText{min-height:180px;line-height:1.45}
+.tokens{display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 12px}
+.tokens button{padding:5px 9px;border-radius:99px;background:var(--soft);font-size:11.5px;font-weight:700;color:var(--mute)}
+.tokens button:hover{color:var(--blue)}
 .hello{margin:6px 2px 16px}.hello h1{font-size:27px;letter-spacing:-.03em;font-weight:800;line-height:1.15}.hello p{color:var(--mute);margin-top:3px}
 .todo{margin-bottom:14px;padding:16px 14px}.todo .c-head{padding:0 4px;margin-bottom:6px}
 .td{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 6px;border-radius:14px;transition:background .2s}
@@ -676,10 +686,11 @@ async function saveSession(){const raw=await crypto.subtle.exportKey('raw',S.key
 
 /* ============ data ============ */
 function emptyData(){return{v:1,rates:{cny:6.77,usd:45.21,auto:true,u:0},sales:[],products:[],purchases:[],expenses:[],members:[],log:[],transfers:[],split:{mode:'equal',pct:{},u:0},deleted:{},u:Date.now()}}
-function normalize(d){d=Object.assign(emptyData(),d||{});for(const k of['sales','products','purchases','expenses','members','log','transfers'])if(!Array.isArray(d[k]))d[k]=[];d.deleted=d.deleted||{};if(!d.split||typeof d.split!=='object')d.split={mode:'equal',pct:{},u:0};for(const p of d.products)if(!Array.isArray(p.sizes)){p.sizes=[{s:p.size&&p.size!=='—'?p.size:'',q:num(p.qty)}]}d.rates=Object.assign({cny:6.77,usd:45.21,auto:true,u:0},d.rates||{});return d}
+function normalize(d){d=Object.assign(emptyData(),d||{});for(const k of['sales','products','purchases','expenses','members','log','transfers'])if(!Array.isArray(d[k]))d[k]=[];d.deleted=d.deleted||{};if(!Array.isArray(d.tpl))d.tpl=null;if(!d.pay||typeof d.pay!=='object')d.pay={card:'',holder:'',u:0};if(!d.split||typeof d.split!=='object')d.split={mode:'equal',pct:{},u:0};for(const p of d.products)if(!Array.isArray(p.sizes)){p.sizes=[{s:p.size&&p.size!=='—'?p.size:'',q:num(p.qty)}]}d.rates=Object.assign({cny:6.77,usd:45.21,auto:true,u:0},d.rates||{});return d}
 function merge(local,remote){
   const out=Object.assign({},remote);out.deleted=Object.assign({},remote.deleted,local.deleted);
   out.split=((local.split&&local.split.u)||0)>((remote.split&&remote.split.u)||0)?local.split:remote.split;
+  for(const k of['pay','bk','tplMeta']){const L=local[k],Rm=remote[k];out[k]=((L&&L.u)||0)>((Rm&&Rm.u)||0)?L:Rm}if(((local.tplMeta&&local.tplMeta.u)||0)>((remote.tplMeta&&remote.tplMeta.u)||0))out.tpl=local.tpl;
   for(const k of['sales','products','purchases','expenses','members','transfers']){const m=new Map();for(const r of remote[k]||[])m.set(r.id,r);for(const r of local[k]||[]){const o=m.get(r.id);if(!o||(r.u||0)>(o.u||0))m.set(r.id,r)}out[k]=[...m.values()].filter(r=>!out.deleted[r.id])}
   {const m=new Map();for(const e of[...(remote.log||[]),...(local.log||[])])m.set(e.id,e);out.log=[...m.values()].sort((a,b)=>a.t-b.t).slice(-LOG_MAX)}
   out.rates=(local.rates.u||0)>(remote.rates.u||0)?local.rates:remote.rates;out.pk=remote.pk||local.pk;out.tg=((local.tg&&local.tg.u)||0)>((remote.tg&&remote.tg.u)||0)?local.tg:remote.tg;out.u=Date.now();return out;
@@ -1016,6 +1027,7 @@ function todos(){const L=[];const pl=(n,a,b,c)=>n+' '+plur(n,a,b,c);
   if(D.members.length>1){const pc=partnerCalc();if(pc.settle.length){const x=pc.settle[0];L.push({ic:'user',c:'#2D5BFF',t:`${nickOf(x.from)} → ${nickOf(x.to)}: ${money(x.amt)}`,s:'розрахунок між вами',act:'partners'})}if(pc.un)L.push({ic:'user',c:'#71737D',t:`${pl(pc.un,'запис','записи','записів')} без «чиї гроші»`,s:'признач одним натиском',act:'partners'})}
   const low=[];for(const p of D.products)for(const x of sizeRows(p))if(x.left===1)low.push(p.name+(x.s?' '+x.s:''));if(low.length)L.push({ic:'tag',c:'#EF4444',t:`Закінчується: ${pl(low.length,'розмір','розміри','розмірів')}`,s:low.slice(0,3).join(', ')+(low.length>3?'…':''),act:'todo-low'});
   const np=D.products.filter(p=>!num(p.price)&&leftOf(p)>0);if(np.length)L.push({ic:'tag',c:'#F59E0B',t:`${pl(np.length,'товар','товари','товарів')} без ціни`,s:np.slice(0,3).map(p=>p.name).join(', '),act:'todo-price'});
+  const rc=D.sales.length+D.purchases.length+D.products.length;if(rc>=3&&(!D.bk||Date.now()-D.bk.t>7*864e5))L.push({ic:'dl',c:'#0EA5E9',t:'Зробити резервну копію',s:D.bk&&D.bk.t?'остання '+agoTxt(D.bk.t):'ще жодної — на випадок, якщо забудете пароль',act:'backup'});
   const tr=D.purchases.filter(p=>p.status==='transit');if(tr.length)L.push({ic:'truck',c:'#71737D',t:`${pl(tr.length,'посилка','посилки','посилок')} в дорозі`,s:tr.slice(0,2).map(p=>p.title).join(', '),act:'todo-transit',quiet:true});
   return L}
 function vHome(){const s=stats();const w=weekly(12);const L=todos();const me=meM();const urgent=L.filter(x=>!x.quiet).length;
@@ -1059,7 +1071,7 @@ function stockRow(p,i){const so=soldOf(p),q=pQty(p),left=q-so,pct=q?Math.min(100
   return `<div class="tr" data-act="edit-prod" data-id="${p.id}" style="animation-delay:${Math.min(i||0,12)*35}ms">
   <div class="c-name pn">${pthumb(p)}<div><b>${esc(p.name||'Без назви')}${tgIcon(p)}</b><small>${sizeChips(p)||'&nbsp;'}</small></div></div>
   <div class="c-bar prog"><div class="tr-bar"><i class="${left<=0?'out':''}" style="width:0" data-w="${left<=0?100:pct}%"></i></div><small>${left<=0?'<b class="neg">Закінчився</b>':`залишилось <b>${left}</b> з ${q}`} · продано ${so}</small></div>
-  <div class="c-price"><b>${p.price?money(num(p.price)):'<span class="waitt">без ціни</span>'}</b></div></div>`}
+  <div class="c-price"><b>${p.price?money(num(p.price)):'<span class="waitt">без ціни</span>'}</b>${left>0?`<button type="button" class="sellbtn" data-act="sell" data-id="${p.id}">${ic('bag',13)} Продати</button>`:''}</div></div>`}
 function listStock(){const q=S.q.stock||'';const l=D.products.filter(p=>S.f.stock==='all'||(S.f.stock==='in'?leftOf(p)>0:leftOf(p)<=0)).filter(p=>match(q,p.name,sizesOf(p).map(x=>x.s).join(' '),p.note)).sort((a,b)=>(leftOf(b)>0)-(leftOf(a)>0)||(a.name||'').localeCompare(b.name||''));
   return l.length?`<div class="tbl stock">${stockHeader()}${l.map(stockRow).join('')}</div>`:emptyBox(D.products.length?'Нічого не знайдено':'Склад порожній',D.products.length?'Спробуй інший пошук':'Додай товар вручну або натисни «На склад» в отриманій закупівлі',D.products.length?'':'add-prod','Додати товар')}
 function vStock(){const s=stats();const inS=D.products.filter(p=>leftOf(p)>0).length;
@@ -1115,12 +1127,12 @@ async function delRec(list,id,msg,before){closeSheet();const row=$(`#view .tr[da
   if(row&&!RM){const h=row.offsetHeight;row.style.overflow='hidden';try{await row.animate([{height:h+'px',opacity:1,transform:'none'},{height:h+'px',opacity:.4,transform:'translateX(-30px)',offset:.4},{height:'0px',opacity:0,transform:'translateX(-40px)',paddingTop:'0px',paddingBottom:'0px'}],{duration:420,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'}).finished}catch(_){}}
   before&&before();remove(list,id);done(msg)}
 
-function saleForm(id){const s=id?D.sales.find(x=>x.id===id):{date:todayISO(),status:'new',pay:'pre',qty:1,prepaid:false,paidAll:false,holder:S.me};if(!s)return;
+function saleForm(id,pre){const s=id?D.sales.find(x=>x.id===id):Object.assign({date:todayISO(),status:'new',pay:'pre',qty:1,prepaid:false,paidAll:false,holder:S.me},pre||{});if(!s)return;
   const prods=D.products.filter(p=>leftOf(p)>0||p.id===s.productId);
   const opts=`<option value="">— не зі складу —</option>`+prods.map(p=>`<option value="${p.id}" ${p.id===s.productId?'selected':''}>${esc(p.name)} · лишилось ${leftOf(p)}</option>`).join('');
   const cl=contactLink(s.contact);
   openSheet(id?'Продаж':'Новий продаж',
-  `${metaLine(s)}${id&&(s.ttn||cl)?`<div class="quick">${s.ttn?`<a href="${npLink(s.ttn)}" target="_blank" rel="noopener">${ic('truck',14)} Відстежити ТТН</a>`:''}${cl?`<a href="${cl.href}" target="_blank" rel="noopener">${ic(cl.icon,14)} ${cl.label}</a>`:''}${s.ttn?`<button type="button" data-act="copy-ttn" data-id="${s.id}">${ic('dl',14)} Копіювати ТТН</button><button type="button" data-act="msg-client" data-id="${s.id}">${ic('send',14)} Повідомлення клієнту</button>`:''}</div>`:''}
+  `${metaLine(s)}${id&&(s.ttn||cl)?`<div class="quick">${s.ttn?`<a href="${npLink(s.ttn)}" target="_blank" rel="noopener">${ic('truck',14)} Відстежити ТТН</a>`:''}${cl?`<a href="${cl.href}" target="_blank" rel="noopener">${ic(cl.icon,14)} ${cl.label}</a>`:''}${s.ttn?`<button type="button" data-act="copy-ttn" data-id="${s.id}">${ic('dl',14)} Копіювати ТТН</button>`:''}</div>`:''}${id?`<div class="quick"><button type="button" data-act="msg-client" data-id="${s.id}">${ic('send',14)} Написати клієнту</button>${canExchange(s)?`<button type="button" data-act="exchange" data-id="${s.id}">${ic('refresh',14)} Обмін розміру</button>`:''}</div>`:''}
   <div class="row2">${field('Клієнт','client',s.client,'text','placeholder="Імʼя"')}${field('Телефон або @нік','contact',s.contact,'text','placeholder="+380… або @nick"')}</div>
   <div class="f"><label>Товар зі складу</label><select name="productId" id="pSel">${opts}</select></div>
   <div class="f" id="itemF" style="${s.productId?'display:none':''}"><label>Назва товару</label><input name="item" value="${esc(s.item||'')}" placeholder="Якщо не зі складу"></div>
@@ -1164,7 +1176,7 @@ function prodForm(id,prefill){const p=id?prodById(id):Object.assign({sizes:[{s:'
     <small>${!t?'Ще не опубліковано':t.lost?'Пост не знайдено в каналі (видалили?)':'Опубліковано '+agoTxt(t.at)+'. Розміри оновлюються в пості самі.'}</small>
     <div class="btns">${!t||t.lost?`<button type="button" class="btn blue stockbtn" data-tgact="pub">${ic('send',13)} Опублікувати</button>`:`<button type="button" class="btn ghost stockbtn" data-tgact="repub">Опублікувати заново</button><button type="button" class="btn red stockbtn" data-tgact="del">Прибрати з каналу</button>`}</div></div>`};
   openSheet(id?'Товар':'Новий товар',
-  `${metaLine(id&&p)}${field('Назва','name',p.name,'text','placeholder="Худі Mason oversize"')}
+  `${metaLine(id&&p)}${id&&leftOf(p)>0?`<div class="quick"><button type="button" data-act="sell" data-id="${p.id}">${ic('bag',14)} Продати</button></div>`:''}${field('Назва','name',p.name,'text','placeholder="Худі Mason oversize"')}
   <div class="blk"><span class="fl">Фото <span class="muted" style="font-weight:500">(перше — обкладинка, до 10)</span></span><div class="phs" id="phs"></div></div>
   <div class="blk"><span class="fl">Розміри й кількість</span><div id="szs">${sizesOf(p).map(x=>szRowHTML(x,soldMap[normS(x.s)])).join('')}</div>
     ${szSetHTML(guessSet(sizesOf(p)),'')}<div class="szq" id="szq">${szChips(guessSet(sizesOf(p)))}</div></div>
@@ -1286,7 +1298,11 @@ function settingsForm(){const r=R();
   <div class="sec-t">Застосунок</div>${appBlock()}
   <div class="sec-t">Хто я на цьому пристрої</div>
   <div class="btns" style="margin-top:0">${meM()?`<span class="pick"><button type="button" data-act="people">${avHTML(meM())}${esc(meM().nick)}</button></span>`:''}<button type="button" class="btn ghost" data-act="whoami">${ic('user',14)} Змінити</button></div>
+  <div class="sec-t">Повідомлення клієнтам</div>
+  <div class="row2">${field('Картка для передоплати','payCard',(D.pay||{}).card,'text','inputmode="numeric" placeholder="5375 …"')}${field('Отримувач','payHolder',(D.pay||{}).holder,'text','placeholder="Імʼя П."')}</div>
+  <div class="btns" style="margin:0 0 6px"><button type="button" class="btn ghost stockbtn" data-act="tpl-edit">${ic('pen',13)} Шаблони повідомлень</button></div>
   <div class="sec-t">Дані</div>
+  <p class="hint" style="margin:0 0 8px">${D.bk&&D.bk.t?`Остання копія: ${agoTxt(D.bk.t)}${D.bk.by&&nickOf(D.bk.by)?' ('+esc(nickOf(D.bk.by))+')':''}.`:'Резервної копії ще не було.'} Копія не зашифрована — зберігай файл у себе і нікому не пересилай. Якщо забудете пароль, тільки вона поверне дані.</p>
   <div class="btns" style="margin-top:0"><button type="button" class="btn ghost" data-act="csv">${ic('dl',14)} Продажі в Excel (CSV)</button><button type="button" class="btn ghost" data-act="backup">${ic('dl',14)} Резервна копія</button><label class="btn ghost" style="cursor:pointer">${ic('ul',14)} Відновити<input type="file" accept=".json,application/json" id="restore" hidden></label></div>
   ${S.mode==='github'?`<div class="sec-t">Безпека</div>
   <div class="row2"><div class="f"><label>Новий пароль</label><input type="password" name="np" autocomplete="new-password" minlength="10"></div><div class="f"><label>Повтори</label><input type="password" name="np2" autocomplete="new-password"></div></div>
@@ -1295,6 +1311,7 @@ function settingsForm(){const r=R();
   <p class="hint" style="margin-top:14px">База: ${esc(S.owner)}/${esc(S.repo)}, гілка «${BR}», зашифровано AES-256.</p>`:`<div class="sec-t">Демо</div><button type="button" class="btn red" data-act="clear-demo">Почати з чистого аркуша</button> <button type="button" class="btn ghost" data-act="reset-demo">Повернути демо-дані</button>`}`,
   {onSave:d=>{if(S.mode==='github'&&d.np){if(d.np!==d.np2){toast('Паролі не збігаються');return false}if(d.np.length<10){toast('Пароль від 10 символів');return false}}
      D.rates=Object.assign({},D.rates,{cny:num(d.cny)||D.rates.cny,usd:num(d.usd)||D.rates.usd,auto:!!d.auto,u:Date.now()});
+     if(d.payCard!==undefined&&(d.payCard!==((D.pay||{}).card||'')||d.payHolder!==((D.pay||{}).holder||'')))D.pay={card:d.payCard.trim(),holder:(d.payHolder||'').trim(),u:Date.now()};
      if(d.tgToken&&d.tgChat&&!tgOn()){const tok=cleanToken(d.tgToken),chat=cleanChat(d.tgChat);(async()=>{try{const c=await tgCall(tok,'getChat',{chat_id:chat});const me=await tgCall(tok,'getMe',{});const mem=await tgCall(tok,'getChatMember',{chat_id:c.id,user_id:me.id});
          if(c.type==='channel'){if(mem.status!=='administrator'||!mem.can_post_messages||!mem.can_edit_messages){toast('Зроби бота адміном каналу з правом публікувати й редагувати');return}}
          else if(['left','kicked'].includes(mem.status)||(mem.status==='restricted'&&!mem.can_send_messages)){toast('Додай бота в групу й дозволь йому писати');return}
@@ -1348,7 +1365,15 @@ document.addEventListener('click',e=>{
     case 'install':if(installEvt){installEvt.prompt();installEvt.userChoice.finally(()=>{installEvt=null;closeSheet()})}break;
     case 'st-menu':e.stopPropagation();stMenu(a,id);break;
     case 'copy-ttn':{const s=D.sales.find(x=>x.id===id);if(s)copyText(s.ttn).then(ok=>toast(ok?'ТТН скопійовано':'Не вдалося скопіювати'))}break;
-    case 'msg-client':{const s=D.sales.find(x=>x.id===id);if(!s)break;const txt=clientMsg(s);if(navigator.share&&matchMedia('(pointer:coarse)').matches)navigator.share({text:txt}).catch(()=>{});else copyText(txt).then(ok=>toast(ok?'Повідомлення скопійовано — встав у чат':'Не вдалося скопіювати'))}break;
+    case 'msg-client':tplPick(id);break;
+    case 'tpl-use':tplPreview(a.dataset.sale,id);break;
+    case 'tpl-send':{const t=$('#tplText');if(!t)break;const txt=t.value;if(navigator.share&&matchMedia('(pointer:coarse)').matches)navigator.share({text:txt}).catch(()=>{});else copyText(txt).then(ok=>toast(ok?'Скопійовано — встав у чат':'Не вдалося скопіювати'))}break;
+    case 'tpl-copy':{const t=$('#tplText');if(t)copyText(t.value).then(ok=>toast(ok?'Скопійовано — встав у чат':'Не вдалося скопіювати'))}break;
+    case 'tpl-edit':tplEditor();break;
+    case 'tpl-one':tplForm(id);break;
+    case 'tpl-add':tplForm(null);break;
+    case 'sell':{const p=prodById(id);if(!p)break;const rows=sizeRows(p).filter(x=>x.left>0);const was=!!sheetCtx;closeSheet();setTimeout(()=>saleForm(null,{productId:p.id,price:p.price||'',size:rows.length===1?rows[0].s:''}),was?380:0)}break;
+    case 'exchange':exchangeSheet(id);break;
     case 'journal':S.lf={by:'all',k:'all',n:60};journalSheet();break;
     case 'lf':{const[k,v]=a.dataset.v.split(':');S.lf[k]=v;S.lf.n=60;haptic();journalSheet(true)}break;
     case 'lmore':S.lf.n+=60;journalSheet(true);break;
@@ -1361,7 +1386,7 @@ document.addEventListener('click',e=>{
     case 'retry':if(S.sync==='err'){dirty=true;flush()}break;
     case 'nbu':updateRates().then(ok=>{if(ok){const f=$('#sform');if(f){f.cny.value=R().cny;f.usd.value=R().usd}}});break;
     case 'csv':exportCSV();break;
-    case 'backup':download(`mason-crm-backup-${todayISO()}.json`,JSON.stringify(D,null,1),'application/json');break;
+    case 'backup':download(`mason-crm-backup-${todayISO()}.json`,JSON.stringify(D,null,1),'application/json');D.bk={t:Date.now(),by:S.me||'',u:Date.now()};persist();if(S.tab==='home')renderView(true);toast('Копію збережено — тримай файл у себе');break;
     case 'logout':LS.del('mcrm_sess');location.reload();break;
     case 'clear-demo':D=emptyData();persist();closeSheet();renderView();toast('Чистий аркуш');break;
     case 'reset-demo':D=demoData();persist();closeSheet();renderView();toast('Демо-дані повернуто');break;
@@ -1643,6 +1668,50 @@ function priceSheet(ids){const ps=ids.map(prodById).filter(Boolean);if(!ps.lengt
   <div class="btns" style="margin-top:6px"><button type="button" class="btn ghost stockbtn" id="sugAll">Підставити ×2 від собівартості</button></div>`,
   {saveLabel:'Зберегти ціни',onSave:()=>{let n=0;$$('#sheet [data-price]').forEach(i=>{if(num(i.value)){upsert('products',i.dataset.price,{price:num(i.value)});n++}});done(n?'Ціни збережено':'Добре, ціни — пізніше');if(S.tab!=='stock')setTimeout(()=>go('stock'),300)},
    onMount:sh=>{$('#sugAll',sh).onclick=()=>{$$('[data-price]',sh).forEach(i=>{if(!i.value){i.value=i.placeholder;if(!RM)i.animate([{background:'var(--blueSoft)'},{background:'var(--soft)'}],{duration:700})}});haptic()}}})}
+
+/* ============ message templates ============ */
+const TPL_DEF=[
+ {id:'t-pay',title:'Реквізити для передоплати',text:'Привіт{, імʼя}! 👋\nДля бронювання {товар} — передоплата 100 ₴ на картку:\n{картка}\nОтримувач: {отримувач}\nПісля оплати надішліть, будь ласка, скрін 🙏'},
+ {id:'t-sent',title:'Відправлено',text:'Привіт{, імʼя}! 👋\nВаше замовлення {товар} відправлено 🚚\nТТН Нової пошти: {ТТН}\nВідстежити: {посилання}\nДо сплати при отриманні: {залишок}\nДякуємо, що обрали Mason Club 🖤'},
+ {id:'t-wait',title:'Посилка чекає у відділенні',text:'Привіт{, імʼя}! Ваша посилка вже у відділенні Нової пошти 📦\nТТН: {ТТН}\nЗаберіть, будь ласка, найближчими днями, щоб її не повернули 🙏'},
+ {id:'t-thx',title:'Дякуємо за покупку',text:'Дякуємо за покупку{, імʼя}! 🖤\nБудемо раді бачити вас знову. Новинки — у нашому каналі: t.me/themasonclub'}];
+const tpls=()=>Array.isArray(D.tpl)&&D.tpl.length?D.tpl:TPL_DEF;
+const TOKENS=['імʼя','товар','розмір','сума','залишок','ТТН','посилання','картка','отримувач'];
+function fillTpl(text,s){const p=s&&prodById(s.productId);const first=s&&s.client&&!s.client.startsWith('@')?s.client.split(/\s+/)[0]:'';
+  const item=s?((p?p.name:s.item||'')+(s.size?', '+s.size:'')):'';const rest=s?waiting(s):0;
+  const v={'імʼя':first,'товар':item?'«'+item+'»':'','розмір':s?s.size||'':'','сума':s?money(saleSum(s)):'','залишок':rest?money(rest):'0 ₴ — усе сплачено','ТТН':s&&s.ttn||'—','посилання':s&&s.ttn?npLink(s.ttn):'','картка':(D.pay||{}).card||'[картка — вкажи в налаштуваннях]','отримувач':(D.pay||{}).holder||''};
+  return text.replace(/\{(,\s*)?([^{}]+?)\}/g,(m,pre,k)=>{const x=v[k.trim()];return x?(pre||'')+x:''}).replace(/ +([,.!?])/g,'$1').replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim()}
+function tplPick(sid){const s=D.sales.find(x=>x.id===sid);if(!s)return;
+  openSheet('Написати клієнту',`<p class="hint" style="margin:-6px 0 8px">${esc(s.client||'Клієнт')}${s.contact?' · '+esc(s.contact):''}</p>
+  ${tpls().map(t=>`<button type="button" class="tplr" data-act="tpl-use" data-id="${t.id}" data-sale="${sid}"><span class="td-ic" style="--c:#2D5BFF">${ic('send',15)}</span><span class="td-t"><b>${esc(t.title)}</b><small>${esc(fillTpl(t.text,s))}</small></span></button>`).join('')}
+  <div class="btns"><button type="button" class="btn ghost stockbtn" data-act="tpl-edit">${ic('pen',13)} Редагувати шаблони</button></div>`)}
+function tplPreview(sid,tid){const s=D.sales.find(x=>x.id===sid);const t=tpls().find(x=>x.id===tid);if(!s||!t)return;const cl=contactLink(s.contact);
+  openSheet(esc(t.title),`<p class="hint" style="margin:-6px 0 10px">Можна підправити перед відправкою</p><div class="f"><textarea id="tplText">${esc(fillTpl(t.text,s))}</textarea></div>
+  <div class="btns" style="margin-top:4px"><button type="button" class="btn blue" data-act="tpl-send">${ic('send',14)} ${navigator.share&&matchMedia('(pointer:coarse)').matches?'Поділитися':'Скопіювати'}</button>${navigator.share&&matchMedia('(pointer:coarse)').matches?`<button type="button" class="btn ghost" data-act="tpl-copy">Скопіювати</button>`:''}${cl&&cl.icon==='send'?`<a class="btn ghost" href="${cl.href}" target="_blank" rel="noopener">Відкрити чат</a>`:''}</div>`)}
+function tplEditor(){openSheet('Шаблони повідомлень',`<p class="hint" style="margin:-6px 0 8px">Спільні для вас обох. Слова в {дужках} підставляються самі.</p>
+  ${tpls().map(t=>`<button type="button" class="tplr" data-act="tpl-one" data-id="${t.id}"><span class="td-ic" style="--c:#71737D">${ic('pen',14)}</span><span class="td-t"><b>${esc(t.title)}</b><small>${esc(t.text)}</small></span></button>`).join('')}
+  <div class="btns"><button type="button" class="btn ghost" data-act="tpl-add">${ic('plus',14)} Новий шаблон</button></div>`)}
+function saveTpls(list){D.tpl=list;D.tplMeta={u:Date.now()};persist()}
+function tplForm(tid){const list=tpls().map(x=>Object.assign({},x));const t=tid?list.find(x=>x.id===tid):{id:'t'+uid(),title:'',text:''};if(!t)return;
+  openSheet(tid?'Шаблон':'Новий шаблон',`${field('Назва','ttitle',t.title,'text','placeholder="Напр. Нагадування про оплату"')}
+  <div class="f"><label>Текст</label><textarea name="ttext" id="ttext" style="min-height:170px">${esc(t.text)}</textarea></div>
+  <div class="tokens">${TOKENS.map(k=>`<button type="button" data-tok="${k}">{${k}}</button>`).join('')}</div>
+  <p class="hint">Якщо значення немає (наприклад, ТТН ще не вписали), слово просто пропуститься.</p>`,
+  {onSave:d=>{if(!d.ttitle||!d.ttext){toast('Вкажи назву й текст');return false}t.title=d.ttitle.trim();t.text=d.ttext;if(!tid)list.push(t);saveTpls(list);toast('Шаблон збережено');setTimeout(tplEditor,380)},
+   onDelete:tid?()=>{saveTpls(list.filter(x=>x.id!==tid));closeSheet();toast('Шаблон видалено');setTimeout(tplEditor,380)}:null,
+   onMount:sh=>{$('.tokens',sh).addEventListener('click',e=>{const b=e.target.closest('[data-tok]');if(!b)return;const ta=$('#ttext',sh);const ins='{'+b.dataset.tok+'}';const a=ta.selectionStart??ta.value.length;ta.value=ta.value.slice(0,a)+ins+ta.value.slice(ta.selectionEnd??a);ta.focus();ta.selectionStart=ta.selectionEnd=a+ins.length;haptic()})}})}
+
+/* ============ size exchange ============ */
+function canExchange(s){const p=prodById(s.productId);return !!(p&&s.status!=='ret'&&sizeRows(p).length>1)}
+function exchangeSheet(sid){const s=D.sales.find(x=>x.id===sid);const p=s&&prodById(s.productId);if(!p)return;
+  const rows=sizeRows(p).filter(x=>normS(x.s)!==normS(s.size));
+  openSheet('Обмін розміру',`<p class="hint" style="margin:-6px 0 12px">${esc(p.name)} · зараз <b>${esc(s.size||'—')}</b>. Старий розмір повернеться на склад, новий спишеться.</p>
+  <div class="szq szpick" id="exPick">${rows.map(x=>`<button type="button" data-sz="${esc(x.s)}" ${x.left<qtyOf(s)?'disabled':''}>${esc(x.s)} · ${Math.max(0,x.left)}</button>`).join('')}</div>
+  <input type="hidden" name="newSize" id="exSize">
+  ${field('Нова ТТН (якщо відправили заново)','newTtn','','text','inputmode="numeric" placeholder="необовʼязково"')}`,
+  {saveLabel:'Обміняти',onSave:d=>{if(!d.newSize){toast('Вибери новий розмір');return false}const data={size:d.newSize,note:((s.note?s.note+'\n':'')+`Обмін: ${s.size||'—'} → ${d.newSize} (${fdate(todayISO())})`)};
+     if(d.newTtn){data.ttn=d.newTtn.trim();data.status='sent'}upsert('sales',sid,data);done(`Обміняно: ${s.size||'—'} → ${d.newSize}`);scheduleTg()},
+   onMount:sh=>{$('#exPick',sh).addEventListener('click',e=>{const b=e.target.closest('[data-sz]');if(!b)return;$$('#exPick button',sh).forEach(x=>x.classList.toggle('sel',x===b));$('#exSize',sh).value=b.dataset.sz;haptic()})}})}
 
 /* ============ activity log ============ */
 const LOG_MAX=800;
