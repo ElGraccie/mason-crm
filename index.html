@@ -1027,12 +1027,12 @@ function buyRow(p,i){return `<div class="tr" data-act="edit-buy" data-id="${p.id
   <div class="c-sum"><b>${money(buyTotal(p))}</b><small>${num(p.sumCny)?num(p.sumCny).toLocaleString('uk-UA')+' ¥':''}${num(p.weight)?' · '+num(p.weight)+' кг':''}</small></div>
   <div class="c-track"><small>${esc(p.cargo||'карго не вказано')}</small>${p.track?`<a class="ttn" href="${trackLink(p.track)}" target="_blank" rel="noopener">${ic('ext',13)}${esc(p.track)}</a>`:'<span class="muted" style="font-size:12px">трек ще немає</span>'}</div>
   <div class="c-st">${pill(BUY_ST[p.status]||BUY_ST.ordered)}</div>
-  <div class="c-act">${p.status==='arrived'?(p.stocked?`<small>${fdate(p.received)}</small><b class="pos" style="font-size:12px">✓ на складі</b>`:`<button class="btn dark stockbtn" data-act="to-stock" data-id="${p.id}">${ic('box',14)} На склад</button>`):''}</div></div>`}
+  <div class="c-act">${p.status==='arrived'?(isStocked(p)?`<small>${fdate(p.received)}</small><b class="pos" style="font-size:12px">✓ на складі</b>`:`<button class="btn dark stockbtn" data-act="to-stock" data-id="${p.id}">${ic('box',14)} На склад</button>`):''}</div></div>`}
 function listBuys(){const q=S.q.buys||'';const l=[...D.purchases].filter(p=>S.f.buys==='all'||p.status===S.f.buys).filter(p=>match(q,p.title,p.cargo,p.track)).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
   return l.length?`<div class="tbl buys">${buysHeader()}${l.map(buyRow).join('')}</div>`:emptyBox(D.purchases.length?'Нічого не знайдено':'Закупівель ще немає',D.purchases.length?'Спробуй інший пошук':'Додай замовлення з Китаю: сума в юанях, вага, трек',D.purchases.length?'':'add-buy','Додати закупівлю')}
 function vBuys(){const c=k=>D.purchases.filter(x=>x.status===k).length;const inv=D.purchases.reduce((a,p)=>a+buyTotal(p),0),del=D.purchases.reduce((a,p)=>a+buyDelivery(p),0);
   return pageHead('Закупівлі','Що замовили в Китаї, де посилка і коли приїхала','Назва, карго або трек','add-buy','Закупівля',`<button class="btn ghost calcbtn" data-act="calc">${ic('cash',15)} Калькулятор</button>`)+
-  `<div class="kpis">${kpi('cash','Вкладено',inv,'money','товар + доставка',true,0)}${kpi('truck','В дорозі',c('transit'),'int',c('ordered')+' ще не відправлено',false,1)}${kpi('box','Отримано',c('arrived'),'int',D.purchases.filter(p=>p.status==='arrived'&&!p.stocked).length+' чекають «На склад»',false,2)}${kpi('wallet','З них доставка',del,'money',inv?Math.round(del/inv*100)+'% від суми':'',false,3)}</div>
+  `<div class="kpis">${kpi('cash','Вкладено',inv,'money','товар + доставка',true,0)}${kpi('truck','В дорозі',c('transit'),'int',c('ordered')+' ще не відправлено',false,1)}${kpi('box','Отримано',c('arrived'),'int',D.purchases.filter(p=>p.status==='arrived'&&!isStocked(p)).length+' чекають «На склад»',false,2)}${kpi('wallet','З них доставка',del,'money',inv?Math.round(del/inv*100)+'% від суми':'',false,3)}</div>
   <div class="card" ${delay(4)}><div class="lc-head"><b>Замовлення</b>${chips('buys',[['all','Усі',D.purchases.length],['ordered','Замовлено',c('ordered')],['transit','В дорозі',c('transit')],['arrived','Отримано',c('arrived')]])}</div><div id="list">${listBuys()}</div></div>`}
 
 /* expenses */
@@ -1127,6 +1127,7 @@ function prodForm(id,prefill){const p=id?prodById(id):Object.assign({sizes:[{s:'
      (async()=>{try{
        if(st.pending.length){btn.textContent='Завантажую фото…';setSync('saving');for(const x of st.pending){await savePhotoBlob(x.id,x.blob)}}
        const rec=upsert('products',id,{name:d.name,sizes,cost:num(d.cost),price:num(d.price)||'',note:d.note,photos:st.photos,...(prefill&&prefill.purchaseId?{purchaseId:prefill.purchaseId}:{})});
+       if(!id&&prefill&&prefill.purchaseId){const pu=D.purchases.find(x=>x.id===prefill.purchaseId);if(pu&&!pu.stocked){pu.stocked=true;pu.u=Date.now();logAct('stock','purchases',pu)}}
        const photosChanged=id&&rec.tg&&!rec.tg.lost&&JSON.stringify(p.photos||[])!==JSON.stringify(st.photos);
        closeSheet();done(id?'Збережено':'Товар на складі');
        if(!id&&d.pub&&tgOn())tgPublish(rec).then(()=>toast('Опубліковано в Telegram')).catch(e=>toast('Telegram: '+tgErr(e)));
@@ -1166,7 +1167,7 @@ function buyForm(id,pre){const p=id?D.purchases.find(x=>x.id===id):Object.assign
   <div class="row2">${field('Дата замовлення','date',p.date,'date')}${field('Кількість, шт','qty',p.qty,'number')}</div>
   <div class="blk"><span class="fl">Що в посилці <span class="muted" style="font-weight:500">— після «Отримано» саме зʼявиться на складі</span></span>
     <div id="its">${(p.items||[]).map(itemHTML).join('')}</div>
-    <button type="button" class="btn ghost stockbtn" id="addIt">${ic('plus',13)} Товар у посилці</button>${p.stocked?'<p class="hint" style="margin:8px 0 0">✓ Цю посилку вже додано на склад — зміни тут склад не міняють.</p>':''}</div>
+    <button type="button" class="btn ghost stockbtn" id="addIt">${ic('plus',13)} Товар у посилці</button>${isStocked(p)?'<p class="hint" style="margin:8px 0 0">✓ Цю посилку вже додано на склад — зміни тут склад не міняють.</p>':''}</div>
   <div class="row3">${field('Сума товару, ¥','sumCny',p.sumCny,'number')}${field('Вага, кг','weight',p.weight,'number')}${field('Тариф, $/кг','tariffUsd',p.tariffUsd,'number')}</div>
   <div class="row3">${field('Курс ₴ за ¥','rateCny',p.rateCny||R().cny,'number')}${field('Курс ₴ за $','rateUsd',p.rateUsd||R().usd,'number')}${field('ПДВ, %','vatPct',p.vatPct,'number','placeholder="0"')}</div>
   ${field('Інше, ₴','extra',p.extra,'number','placeholder="мито, комісія посередника"')}
@@ -1179,7 +1180,7 @@ function buyForm(id,pre){const p=id?D.purchases.find(x=>x.id===id):Object.assign
   {onSave:d=>{d.items=readItems($('#sheet'));if(!d.title&&d.items.length)d.title=d.items.map(i=>i.name).filter(Boolean).join(', ').slice(0,60);if(!d.title){toast('Напиши, що замовили');return false}
      if(d.items.some(i=>!i.name)){toast('Вкажи назву кожного товару в посилці');return false}
      if(!checkShares(d,buyTotal(d)))return false;if(d.status!=='arrived')d.received='';const rec=upsert('purchases',id,d);done(id?'Збережено':'Закупівлю додано');
-     if(d.status==='arrived'&&!rec.stocked){if(rec.items&&rec.items.length)setTimeout(()=>autoStock(rec.id),420);else setTimeout(()=>toast('Не забудь «На склад»'),2300)}},
+     if(d.status==='arrived'&&!isStocked(rec)){if(rec.items&&rec.items.length)setTimeout(()=>autoStock(rec.id),420);else setTimeout(()=>toast('Не забудь «На склад»'),2300)}},
    hist:id,onDelete:id?()=>delRec('purchases',id,'Закупівлю видалено'):null,
    onMount:sh=>{const f=$('#sform');const up=()=>{const x={sumCny:f.sumCny.value,weight:f.weight.value,tariffUsd:f.tariffUsd.value,rateCny:f.rateCny.value,rateUsd:f.rateUsd.value,extra:f.extra.value,vatPct:f.vatPct.value};$('#btot',sh).textContent=money(buyTotal(x));const dl=buyDelivery(x),vt=buyVat(x);$('#bdel',sh).textContent=[dl?'доставка '+money(dl):'',vt?'ПДВ '+money(vt):'',num(f.qty.value)&&buyTotal(x)?money(buyTotal(x)/num(f.qty.value))+'/шт':''].filter(Boolean).join(' · ');shareUp&&shareUp()};const shareUp=wireShares(sh,()=>buyTotal({sumCny:f.sumCny.value,weight:f.weight.value,tariffUsd:f.tariffUsd.value,rateCny:f.rateCny.value,rateUsd:f.rateUsd.value,extra:f.extra.value,vatPct:f.vatPct.value}));
      $$('input',f).forEach(i=>i.addEventListener('input',up));up();sh.addEventListener('segchange',e=>{if(e.detail.name==='status')$('#recF',sh).style.display=e.detail.value==='arrived'?'':'none'});
@@ -1204,7 +1205,7 @@ function expForm(id){const e=id?D.expenses.find(x=>x.id===id):{date:todayISO(),p
   <div class="f"><label>Коментар</label><textarea name="note">${esc(e.note||'')}</textarea></div>`,
   {hist:id,onMount:sh=>{const f=$('#sform');const u=wireShares(sh,()=>num(f.amount.value),v=>{f.amount.value=v});if(u)f.amount.addEventListener('input',()=>u(true))},onSave:d=>{if(!d.title||!num(d.amount)){toast('Вкажи статтю і суму');return false}d.amount=num(d.amount);if(!checkShares(d,d.amount))return false;upsert('expenses',id,d);done(id?'Збережено':'Витрату додано')},onDelete:id?()=>delRec('expenses',id,'Витрату видалено'):null})}
 
-function toStock(id){const p=D.purchases.find(x=>x.id===id);if(!p)return;if((p.items||[]).length){autoStock(id);return}const q=num(p.qty)||1;p.stocked=true;p.u=Date.now();logAct('stock','purchases',p);persist();renderView(true);
+function toStock(id){const p=D.purchases.find(x=>x.id===id);if(!p)return;if((p.items||[]).length){autoStock(id);return}const q=num(p.qty)||1;
   prodForm(null,{name:p.title,sizes:[{s:'',q}],cost:buyTotal(p)/q,purchaseId:p.id});toast('Перевір назву, розмір і ціну')}
 
 /* settings */
@@ -1558,12 +1559,14 @@ addEventListener('online',async()=>{if(S.mode!=='github'||!S.offline||!S.key)ret
 
 /* ============ purchase items -> stock ============ */
 const itQty=i=>(i.sizes||[]).reduce((a,z)=>a+num(z.q),0);
+/* посилка «на складі» лише якщо на складі справді є щось із неї (старий баг: позначка ставилась до збереження товару) */
+const isStocked=p=>!!p.stocked&&((p.items||[]).some(i=>i.name&&itQty(i)>0)||D.products.some(pr=>pr.purchaseId===p.id));
 function itemHTML(it){return `<div class="itm" data-iid="${esc(it.id||'i'+uid())}"><div class="itm-h"><input class="it-n" placeholder="Назва, напр. Худі чорне" value="${esc(it.name||'')}" maxlength="60"><input class="it-c" type="number" inputmode="decimal" step="any" placeholder="¥ / шт" value="${esc(it.cny??'')}"><button type="button" class="sz-x it-x" aria-label="Прибрати товар">${ic('trash',14)}</button></div>
   <div class="it-sz">${(it.sizes&&it.sizes.length?it.sizes:[{s:'',q:1}]).map(z=>szRowHTML(z)).join('')}</div><div class="it-t"></div>
   <div class="szq it-q">${SZ_QUICK.map(z=>`<button type="button" data-q="${z}">${z}</button>`).join('')}<button type="button" data-q="">+ свій</button></div></div>`}
 function readItems(root){return $$('#its .itm',root).map(el=>({id:el.dataset.iid,name:$('.it-n',el).value.trim(),cny:$('.it-c',el).value,
   sizes:$$('.szr',el).map(r=>({s:$('.sz-s',r).value.trim().toUpperCase(),q:Math.max(0,Math.round(num($('.sz-q',r).value)))})).filter(z=>z.s||z.q>0)})).filter(i=>i.name||itQty(i)>0)}
-function stockFromPurchase(pid){const p=D.purchases.find(x=>x.id===pid);if(!p||p.stocked)return null;const items=(p.items||[]).filter(i=>i.name&&itQty(i)>0);if(!items.length)return null;
+function stockFromPurchase(pid){const p=D.purchases.find(x=>x.id===pid);if(!p||isStocked(p))return null;const items=(p.items||[]).filter(i=>i.name&&itQty(i)>0);if(!items.length)return null;
   const total=buyTotal(p),qs=items.map(itQty),val=items.map((i,k)=>num(i.cny)*qs[k]);const base=val.every(v=>v>0)?val:qs;const sumB=base.reduce((a,v)=>a+v,0)||1;const ids=[];
   items.forEach((it,k)=>{const qty=qs[k],unit=total*base[k]/sumB/qty;const ex=D.products.find(pr=>normS(pr.name)===normS(it.name));
     if(ex){const oldQ=pQty(ex);const sizes=sizesOf(ex).map(x=>({s:x.s,q:num(x.q)}));
