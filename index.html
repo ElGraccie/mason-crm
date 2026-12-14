@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#F2F3F5">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mason CRM">
 <title>Mason Club · CRM</title>
@@ -280,6 +283,40 @@ header.top{display:flex;align-items:center;gap:14px;max-width:1280px;margin:0 au
 .tgbox>b{display:flex;align-items:center;gap:8px;margin-bottom:4px}
 .tgbox .btns{margin-top:10px}
 .szpick{margin:-4px 0 12px}
+.waitt{color:var(--amber);font-weight:700}
+.debt{display:flex;align-items:center;gap:12px;justify-content:center;padding:8px 0 4px}
+.debt .av{width:52px;height:52px;font-size:17px;box-shadow:0 8px 20px -8px rgba(0,0,0,.35)}
+.debt .arrow{flex:1;max-width:220px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.debt .arrow span{font-size:24px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.debt .arrow i{display:block;width:100%;height:3px;border-radius:3px;background:linear-gradient(90deg,var(--blue) 55%,transparent 0) 0 0/14px 3px;animation:dash .9s linear infinite;position:relative}
+.debt .arrow i::after{content:'';position:absolute;right:-2px;top:50%;width:9px;height:9px;border:solid var(--blue);border-width:3px 3px 0 0;transform:translateY(-50%) rotate(45deg)}
+@keyframes dash{to{background-position:14px 0}}
+.debt.ok{font-size:18px;font-weight:800;color:var(--green);padding:20px 0}
+.debt-t{text-align:center;font-size:13px;color:var(--mute);margin-bottom:4px}
+.debt-t b{color:var(--ink)}
+.prow{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.prow .av{width:40px;height:40px}
+.pgrid{flex:1;display:grid;grid-template-columns:1fr auto;gap:4px 10px;font-size:13px;color:var(--mute)}
+.pgrid>b{grid-column:1/-1;color:var(--ink);font-size:15px;margin-bottom:2px}
+.pgrid em{font-style:normal;color:var(--ink);font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.okbtn{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--green) 14%,transparent);color:var(--green);transition:transform .25s var(--ease),background .2s}
+.okbtn:hover{background:var(--green);color:#fff}.okbtn:active{transform:scale(.88)}
+.range{margin:4px 0 16px}
+.rg-h{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;font-weight:700;color:var(--mute);margin-bottom:12px}
+.rg-h b{font-size:15px;color:var(--ink)}
+input.rg{-webkit-appearance:none;appearance:none;width:100%;height:8px;border-radius:99px;background:linear-gradient(90deg,var(--blue) var(--p,50%),var(--line) var(--p,50%));outline:none;margin:6px 0}
+input.rg::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:#fff;box-shadow:0 3px 12px rgba(0,0,0,.28),0 0 0 5px var(--blueSoft);cursor:grab;transition:transform .25s var(--ease)}
+input.rg:active::-webkit-slider-thumb{transform:scale(1.18);cursor:grabbing}
+input.rg::-moz-range-thumb{width:30px;height:30px;border:0;border-radius:50%;background:#fff;box-shadow:0 3px 12px rgba(0,0,0,.28),0 0 0 5px var(--blueSoft);cursor:grab}
+.rg-ticks{display:flex;justify-content:space-between;font-size:10px;font-weight:700;color:var(--mute);margin-top:4px}
+.cres{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.cres>div{padding:12px 14px;border-radius:16px;background:var(--soft);min-width:0}
+.cres b{display:block;font-size:21px;font-weight:800;letter-spacing:-.02em;margin:2px 0;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cres .hl{background:var(--blue);color:#fff;box-shadow:0 12px 26px -12px rgba(45,91,255,.8)}.cres .hl small{color:rgba(255,255,255,.78)}
+.bump{animation:bump .35s var(--ease)}
+@keyframes bump{40%{transform:scale(1.08)}}
+.demo-banner.off{background:color-mix(in srgb,var(--amber) 30%,var(--card));color:var(--ink)}
+@media(max-width:860px){.ph-tools .calcbtn{flex:none}}
 .lgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:28px}
 .lgrid .lg:nth-child(2){border-top:0}
 .lg{display:flex;gap:12px;padding:12px 4px;border-top:1px solid var(--line);align-items:flex-start;border-radius:12px;transition:background .2s}
@@ -343,7 +380,7 @@ header.top{display:flex;align-items:center;gap:14px;max-width:1280px;margin:0 au
 .sw input:checked+i::after{transform:translateX(20px)}
 .sw small{font-weight:500}
 .calc{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-radius:14px;background:var(--soft);margin-bottom:12px;font-size:13px;gap:10px}
-.calc b{font-size:17px}
+.calc b{font-size:17px;white-space:nowrap}
 .quick{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
 .quick a{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:99px;background:var(--soft);font-weight:700;font-size:12px;text-decoration:none}
 .quick a:hover{background:var(--blue);color:#fff}
@@ -571,7 +608,7 @@ async function getVault(auth){
   }
   const r=await gh(`${rp()}/contents/vault.json?ref=${BR}&t=${Date.now()}`,{noAuth:!auth});return{json:JSON.parse(atob(r.content.replace(/\s/g,''))),sha:r.sha}}
 function netMsg(e){return e&&e.status===403?'GitHub тимчасово обмежив запити з цієї мережі. Спробуй через Wi-Fi або за кілька хвилин.':e&&e.status?'GitHub відповів помилкою '+e.status+'. Спробуй ще раз.':'Немає звʼязку з GitHub. Перевір інтернет і спробуй ще раз.'}
-async function pullData(){const r=await gh(`${rp()}/contents/data.enc?ref=${BR}&t=${Date.now()}`);S.sha=r.sha;let c=r.content;if(!c){c=(await gh(`${rp()}/git/blobs/${r.sha}`)).content}const o=JSON.parse(atob(c.replace(/\s/g,'')));return normalize(JSON.parse(await decStr(S.key,o)))}
+async function pullData(){const r=await gh(`${rp()}/contents/data.enc?ref=${BR}&t=${Date.now()}`);S.sha=r.sha;let c=r.content;if(!c){c=(await gh(`${rp()}/git/blobs/${r.sha}`)).content}const o=JSON.parse(atob(c.replace(/\s/g,'')));LS.set('mcrm_cache',JSON.stringify({repo:`${S.owner}/${S.repo}`,sha:r.sha,o}));return normalize(JSON.parse(await decStr(S.key,o)))}
 async function pushData(){const o=await encStr(S.key,JSON.stringify(D));const body={message:'update '+new Date().toISOString(),content:btoa(JSON.stringify(o)),branch:BR};if(S.sha)body.sha=S.sha;const r=await ghW(`${rp()}/contents/data.enc`,{method:'PUT',body});S.sha=r.content.sha}
 function detectRepo(){
   const q=new URLSearchParams(location.search);
@@ -584,11 +621,12 @@ function detectRepo(){
 async function saveSession(){const raw=await crypto.subtle.exportKey('raw',S.key);LS.set('mcrm_sess',JSON.stringify({repo:`${S.owner}/${S.repo}`,t:S.token,k:b64e(raw)}))}
 
 /* ============ data ============ */
-function emptyData(){return{v:1,rates:{cny:6.77,usd:45.21,auto:true,u:0},sales:[],products:[],purchases:[],expenses:[],members:[],log:[],deleted:{},u:Date.now()}}
-function normalize(d){d=Object.assign(emptyData(),d||{});for(const k of['sales','products','purchases','expenses','members','log'])if(!Array.isArray(d[k]))d[k]=[];d.deleted=d.deleted||{};for(const p of d.products)if(!Array.isArray(p.sizes)){p.sizes=[{s:p.size&&p.size!=='—'?p.size:'',q:num(p.qty)}]}d.rates=Object.assign({cny:6.77,usd:45.21,auto:true,u:0},d.rates||{});return d}
+function emptyData(){return{v:1,rates:{cny:6.77,usd:45.21,auto:true,u:0},sales:[],products:[],purchases:[],expenses:[],members:[],log:[],transfers:[],split:{mode:'equal',pct:{},u:0},deleted:{},u:Date.now()}}
+function normalize(d){d=Object.assign(emptyData(),d||{});for(const k of['sales','products','purchases','expenses','members','log','transfers'])if(!Array.isArray(d[k]))d[k]=[];d.deleted=d.deleted||{};if(!d.split||typeof d.split!=='object')d.split={mode:'equal',pct:{},u:0};for(const p of d.products)if(!Array.isArray(p.sizes)){p.sizes=[{s:p.size&&p.size!=='—'?p.size:'',q:num(p.qty)}]}d.rates=Object.assign({cny:6.77,usd:45.21,auto:true,u:0},d.rates||{});return d}
 function merge(local,remote){
   const out=Object.assign({},remote);out.deleted=Object.assign({},remote.deleted,local.deleted);
-  for(const k of['sales','products','purchases','expenses','members']){const m=new Map();for(const r of remote[k]||[])m.set(r.id,r);for(const r of local[k]||[]){const o=m.get(r.id);if(!o||(r.u||0)>(o.u||0))m.set(r.id,r)}out[k]=[...m.values()].filter(r=>!out.deleted[r.id])}
+  out.split=((local.split&&local.split.u)||0)>((remote.split&&remote.split.u)||0)?local.split:remote.split;
+  for(const k of['sales','products','purchases','expenses','members','transfers']){const m=new Map();for(const r of remote[k]||[])m.set(r.id,r);for(const r of local[k]||[]){const o=m.get(r.id);if(!o||(r.u||0)>(o.u||0))m.set(r.id,r)}out[k]=[...m.values()].filter(r=>!out.deleted[r.id])}
   {const m=new Map();for(const e of[...(remote.log||[]),...(local.log||[])])m.set(e.id,e);out.log=[...m.values()].sort((a,b)=>a.t-b.t).slice(-LOG_MAX)}
   out.rates=(local.rates.u||0)>(remote.rates.u||0)?local.rates:remote.rates;out.pk=remote.pk||local.pk;out.tg=((local.tg&&local.tg.u)||0)>((remote.tg&&remote.tg.u)||0)?local.tg:remote.tg;out.u=Date.now();return out;
 }
@@ -599,6 +637,9 @@ const buyGoods=p=>num(p.sumCny)*(num(p.rateCny)||R().cny);
 const buyTotal=p=>buyGoods(p)+buyDelivery(p)+num(p.extra);
 const qtyOf=s=>Math.max(1,num(s.qty)||1);
 const saleSum=s=>num(s.price)*qtyOf(s);
+function isPaid(s){if(s.paidAll!==undefined)return !!s.paidAll;return s.pay==='full'||s.status==='done'}
+function received(s){if(s.status==='ret')return 0;if(isPaid(s))return saleSum(s);return s.pay==='pre'&&s.prepaid?Math.min(100,saleSum(s)):0}
+const waiting=s=>s.status==='ret'?0:Math.max(0,saleSum(s)-received(s));
 const soldOf=p=>D.sales.filter(s=>s.productId===p.id&&s.status!=='ret').reduce((a,s)=>a+qtyOf(s),0);
 const normS=x=>String(x??'').trim().toUpperCase();
 function sizesOf(p){if(Array.isArray(p.sizes)&&p.sizes.length)return p.sizes;return[{s:p.size&&p.size!=='—'?p.size:'',q:num(p.qty)}]}
@@ -634,7 +675,7 @@ async function flush(){
     try{await pushData();setSync('ok')}
     catch(e){
       if(e.status===409||e.status===422){try{const remote=await pullData();D=merge(D,remote);await pushData();renderView();setSync('ok')}catch(e2){console.error(e2);setSync('err')}}
-      else{console.error(e);setSync('err')}
+      else{console.error(e);setSync('err');if(!e.status){try{LS.set('mcrm_cache',JSON.stringify({repo:`${S.owner}/${S.repo}`,sha:S.sha,o:await encStr(S.key,JSON.stringify(D)),pending:true}))}catch(_){}}}
     }
   })();
   await flushing;flushing=null;
@@ -664,6 +705,8 @@ function demoData(){
   d.members=[{id:'m-dima',nick:'Діма',color:'#2D5BFF',u:1,at:Date.now()-9e8},{id:'m-kent',nick:'Кент',color:'#16A34A',u:1,at:Date.now()-8e8}];
   d.expenses=[{id:uid(),date:ago(60),title:'Брендові пакети й бирки',amount:1200,note:'200 шт',u:1},{id:uid(),date:ago(33),title:'Реклама TikTok',amount:900,note:'',u:1},{id:uid(),date:ago(20),title:"Сім-карта і зв'язок",amount:250,note:'Vodafone',u:1},{id:uid(),date:ago(5),title:'Фотосесія речей',amount:600,note:'',u:1}];
   const ids=['m-dima','m-kent'];let n=0;for(const k of['sales','products','purchases','expenses'])for(const r of d[k]){r.by=ids[(n++)%3===2?1:0];r.at=Date.now()-n*36e5}
+  d.purchases.forEach((r,i)=>r.payer=ids[i%2]);d.expenses.forEach(r=>r.payer=r.by);d.sales.forEach(r=>r.holder=r.by);
+  d.transfers=[{id:'t1',date:isoOf(Date.now()-20*864e5),from:'m-kent',to:'m-dima',amount:3000,note:'Готівкою',by:'m-kent',at:Date.now()-20*864e5,u:1}];
   const T=Date.now(),H=36e5,sl=d.sales;const tl=(p,o)=>{const pr=d.products.find(x=>x.id===o.productId);return cut40([o.client,pr?pr.name:''].filter(Boolean).join(' — ')+', '+money(num(o.price)*(num(o.qty)||1)))};
   d.log=[
    {id:'l1',t:T-50*H,by:'m-dima',a:'add',k:'purchases',r:d.purchases[2].id,x:d.purchases[2].title},
@@ -689,8 +732,13 @@ async function boot(){
   authScreen('<p class="lead">Завантаження…</p><div class="spin"></div>');
   const sess=parse(LS.get('mcrm_sess'));
   if(sess&&sess.repo===`${S.owner}/${S.repo}`){
-    try{S.token=sess.t;S.key=await crypto.subtle.importKey('raw',b64d(sess.k),'AES-GCM',true,['encrypt','decrypt']);D=await pullData();startApp();return}
-    catch(e){S.token=null;S.key=null;if(e.status===401||e.name==='OperationError'||e.status===404)LS.del('mcrm_sess')}
+    const cache=parse(LS.get('mcrm_cache'));
+    try{S.token=sess.t;S.key=await crypto.subtle.importKey('raw',b64d(sess.k),'AES-GCM',true,['encrypt','decrypt']);D=await pullData();
+      if(cache&&cache.pending&&cache.repo===sess.repo){try{const local=normalize(JSON.parse(await decStr(S.key,cache.o)));D=merge(local,D);dirty=true;setTimeout(flush,300)}catch(_){}}
+      startApp();return}
+    catch(e){
+      if(!e.status&&e.name!=='OperationError'&&S.key&&cache&&cache.repo===`${S.owner}/${S.repo}`){try{D=normalize(JSON.parse(await decStr(S.key,cache.o)));S.sha=cache.sha;S.offline=true;startApp();return}catch(_){}}
+      S.token=null;S.key=null;if(e.status===401||e.name==='OperationError'||e.status===404)LS.del('mcrm_sess')}
   }
   try{S.vault=await getVault()}catch(e){if(e.status===404){renderSetup();return}renderLogin(netMsg(e));return}
   renderLogin();
@@ -745,7 +793,7 @@ function startApp(){
       <button class="iconbtn" data-act="settings" aria-label="Налаштування">${ic('gear',17)}</button>
     </div>
   </header></div><div class="wrap">
-  ${S.mode==='demo'?`<div class="demo-banner">Демо-режим: дані вигадані й живуть лише в цьому браузері. Справжня база запрацює на GitHub.</div>`:''}
+  ${S.offline?`<div class="demo-banner off">Немає інтернету — показані останні збережені дані. Нові зміни відправляться, щойно зʼявиться звʼязок.</div>`:''}${S.mode==='demo'?`<div class="demo-banner">Демо-режим: дані вигадані й живуть лише в цьому браузері. Справжня база запрацює на GitHub.</div>`:''}
   <main id="view"></main></div>
   <nav class="bnav" id="bnav">${TABS.map(([k,l,i])=>`<button data-tab="${k}">${ic(i,20)}${l}</button>`).join('')}<i class="ind"></i></nav>
   <button class="fab" data-act="fab" aria-label="Додати">${ic('plus',24)}</button>`;
@@ -897,13 +945,14 @@ function vHome(){const s=stats();const w=weekly(12);const m=monthly(6);const mma
   <div class="card lift" ${delay(7)}><div class="c-head"><span class="badge">${ic('tag',15)}</span>Топ товари</div>
     ${top.length?top.map(x=>`<div class="rowline"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.p.name)}</span><span style="display:flex;align-items:center;gap:8px;flex:none"><span class="minibar" style="width:70px"><i style="width:0" data-w="${x.so/tmax*100}%"></i></span><b>${x.so}</b></span></div>`).join(''):`<div class="empty"><b>Ще немає продажів</b>Тут будуть речі, що розлітаються найшвидше</div>`}</div>
 
+  ${partnerCard()}${waitCard()}
   <div class="card span4" ${delay(8)}><div class="lc-head"><div class="c-head" style="margin:0"><span class="badge">${ic('bag',15)}</span>Останні продажі</div><button class="tag" data-tab="sales">усі продажі →</button></div>
     ${recent.length?`<div class="tbl sales">${salesHeader()}${recent.map(saleRow).join('')}</div>`:emptyBox('Поки жодного продажу','Додай перший — і тут зʼявиться клієнт, оплата й ТТН','add-sale','Додати продаж')}</div>
   <div class="card span4" ${delay(9)}><div class="lc-head"><div class="c-head" style="margin:0"><span class="badge">${ic('clock',15)}</span>Остання активність</div><button class="tag" data-act="journal">увесь журнал →</button></div>
     ${D.log.length?`<div class="lgrid">${[...D.log].reverse().slice(0,6).map(e=>logItem(e,true)).join('')}</div>`:'<div class="empty"><b>Журнал порожній</b>Тут буде видно, хто що додав, змінив чи видалив</div>'}</div>
   </div>`}
 const emptyBox=(t,s,act,lbl)=>`<div class="empty"><b>${t}</b>${s}${act?`<br><button class="btn blue" data-act="${act}">${ic('plus',15)} ${lbl}</button>`:''}</div>`;
-function pageHead(title,sub,ph,act,lbl){return `<div class="page-head"><div><h1>${title}</h1><p>${sub}</p></div><div class="ph-tools"><label class="search">${ic('search',16)}<input data-q placeholder="${ph}"></label><button class="btn blue" data-act="${act}">${ic('plus',15)} ${lbl}</button></div></div>`}
+function pageHead(title,sub,ph,act,lbl,extra){return `<div class="page-head"><div><h1>${title}</h1><p>${sub}</p></div><div class="ph-tools"><label class="search">${ic('search',16)}<input data-q placeholder="${ph}"></label>${extra||''}<button class="btn blue" data-act="${act}">${ic('plus',15)} ${lbl}</button></div></div>`}
 function kpi(i,label,val,f,sub,accent,d){return `<div class="card lift kpi ${accent?'accent':''}" ${delay(d||0)}><div class="k-top"><span class="k-ic">${ic(i,14)}</span>${label}</div><div class="k-val">${cnt(val,f)}</div><small>${sub||'&nbsp;'}</small>${accent?'<svg class="swoosh" viewBox="0 0 90 70"><path d="M10 64C30 60 44 40 54 22c4-8 12-14 22-14" stroke="#C6F25B" stroke-width="12" stroke-linecap="round" fill="none"/></svg>':''}</div>`}
 function chips(key,list){return `<div class="chips">${list.map(([k,l,c])=>`<button class="chip ${S.f[key]===k?'on':''}" data-filter="${key}:${k}">${l}<em>${c}</em></button>`).join('')}</div>`}
 const match=(q,...xs)=>!q||xs.join(' ').toLowerCase().includes(q.toLowerCase().trim());
@@ -914,16 +963,16 @@ function saleRow(s,i){const p=prodById(s.productId);const name=p?p.name:(s.item|
   return `<div class="tr" data-act="edit-sale" data-id="${s.id}" ${i!==undefined?`style="animation-delay:${Math.min(i,12)*35}ms"`:''}>
   <div class="c-who who"><span class="av" style="--c:${avColor(s.client)}">${esc(initials(s.client))}</span><div><b>${esc(s.client||'Без імені')}</b><small>${esc(s.contact||'')||'&nbsp;'}</small></div></div>
   <div class="c-item"><b>${esc(name)}</b><small>${esc(meta)||'&nbsp;'}</small></div>
-  <div class="c-price"><b>${money(saleSum(s))}</b><small>${PAY[s.pay]||''}${s.pay==='pre'&&!s.prepaid?' · чекаю':''}</small></div>
+  <div class="c-price"><b>${money(saleSum(s))}</b><small>${waiting(s)>0?`<span class="waitt">чекаємо ${money(waiting(s))}</span>`:(PAY[s.pay]||'')}</small></div>
   <div class="c-st">${(([l,c])=>`<button type="button" class="pill stp" style="--c:${c}" data-act="st-menu" data-id="${s.id}" aria-label="Змінити статус">${l}</button>`)(SALE_ST[s.status]||SALE_ST.new)}</div>
   <div class="c-ttn">${s.ttn?`<a class="ttn" href="${npLink(s.ttn)}" target="_blank" rel="noopener">${ic('truck',14)}${esc(s.ttn)}</a>`:'<span class="muted">ТТН ще немає</span>'}</div>
   <div class="c-date">${fdate(s.date)}${byChip(s.by)}</div></div>`}
-function filteredSales(){const q=S.q.sales||'';return[...D.sales].filter(s=>(S.f.sales==='all'||s.status===S.f.sales)).filter(s=>{const p=prodById(s.productId);return match(q,s.client,s.contact,s.ttn,p?p.name:s.item,s.size)}).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.u||0)-(a.u||0))}
+function filteredSales(){const q=S.q.sales||'';return[...D.sales].filter(s=>(S.f.sales==='all'||(S.f.sales==='wait'?waiting(s)>0:s.status===S.f.sales))).filter(s=>{const p=prodById(s.productId);return match(q,s.client,s.contact,s.ttn,p?p.name:s.item,s.size)}).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.u||0)-(a.u||0))}
 function listSales(){const l=filteredSales();return l.length?`<div class="tbl sales">${salesHeader()}${l.map(saleRow).join('')}</div>`:emptyBox(D.sales.length?'Нічого не знайдено':'Поки жодного продажу',D.sales.length?'Спробуй інший пошук або фільтр':'Натисни «Продаж», щоб додати першого клієнта',D.sales.length?'':'add-sale','Додати продаж')}
 function vSales(){const s=stats();const c=k=>D.sales.filter(x=>x.status===k).length;const live=D.sales.filter(x=>x.status!=='ret');
   return pageHead('Продажі','Хто що купив, оплата, ТТН Нової пошти','Клієнт, товар або ТТН','add-sale','Продаж')+
   `<div class="kpis">${kpi('cash','Виручка',s.revenue,'money',money(s.mrev)+' цього місяця',true,0)}${kpi('bag','Продажів',live.length,'int',`${live.reduce((a,x)=>a+qtyOf(x),0)} речей`,false,1)}${kpi('truck','Їдуть до клієнтів',c('sent'),'int',c('new')+' ще не відправлено',false,2)}${kpi('ret','Повернення',c('ret'),'int',D.sales.length?Math.round(c('ret')/D.sales.length*100)+'% від усіх':'',false,3)}</div>
-  <div class="card" ${delay(4)}><div class="lc-head"><b>Усі продажі</b>${chips('sales',[['all','Усі',D.sales.length],['new','Нові',c('new')],['sent','Відправлені',c('sent')],['done','Отримані',c('done')],['ret','Повернення',c('ret')]])}</div><div id="list">${listSales()}</div></div>`}
+  <div class="card" ${delay(4)}><div class="lc-head"><b>Усі продажі</b>${chips('sales',[['all','Усі',D.sales.length],['wait','💸 Чекаємо гроші',D.sales.filter(x=>waiting(x)>0).length],['new','Нові',c('new')],['sent','Відправлені',c('sent')],['done','Отримані',c('done')],['ret','Повернення',c('ret')]])}</div><div id="list">${listSales()}</div></div>`}
 
 /* stock */
 const stockHeader=()=>`<div class="tr th"><div>Товар</div><div>Залишок</div><div>Собівартість</div><div>Ціна</div><div>Маржа</div></div>`;
@@ -955,7 +1004,7 @@ function buyRow(p,i){return `<div class="tr" data-act="edit-buy" data-id="${p.id
 function listBuys(){const q=S.q.buys||'';const l=[...D.purchases].filter(p=>S.f.buys==='all'||p.status===S.f.buys).filter(p=>match(q,p.title,p.cargo,p.track)).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
   return l.length?`<div class="tbl buys">${buysHeader()}${l.map(buyRow).join('')}</div>`:emptyBox(D.purchases.length?'Нічого не знайдено':'Закупівель ще немає',D.purchases.length?'Спробуй інший пошук':'Додай замовлення з Китаю: сума в юанях, вага, трек',D.purchases.length?'':'add-buy','Додати закупівлю')}
 function vBuys(){const c=k=>D.purchases.filter(x=>x.status===k).length;const inv=D.purchases.reduce((a,p)=>a+buyTotal(p),0),del=D.purchases.reduce((a,p)=>a+buyDelivery(p),0);
-  return pageHead('Закупівлі','Що замовили в Китаї, де посилка і коли приїхала','Назва, карго або трек','add-buy','Закупівля')+
+  return pageHead('Закупівлі','Що замовили в Китаї, де посилка і коли приїхала','Назва, карго або трек','add-buy','Закупівля',`<button class="btn ghost calcbtn" data-act="calc">${ic('cash',15)} Калькулятор</button>`)+
   `<div class="kpis">${kpi('cash','Вкладено',inv,'money','товар + доставка',true,0)}${kpi('truck','В дорозі',c('transit'),'int',c('ordered')+' ще не відправлено',false,1)}${kpi('box','Отримано',c('arrived'),'int',D.purchases.filter(p=>p.status==='arrived'&&!p.stocked).length+' чекають «На склад»',false,2)}${kpi('wallet','З них доставка',del,'money',inv?Math.round(del/inv*100)+'% від суми':'',false,3)}</div>
   <div class="card" ${delay(4)}><div class="lc-head"><b>Замовлення</b>${chips('buys',[['all','Усі',D.purchases.length],['ordered','Замовлено',c('ordered')],['transit','В дорозі',c('transit')],['arrived','Отримано',c('arrived')]])}</div><div id="list">${listBuys()}</div></div>`}
 
@@ -970,7 +1019,7 @@ function vExps(){const s=stats();const biggest=[...D.expenses].sort((a,b)=>num(b
 
 /* ============ sheet / forms ============ */
 function seg(name,opts,val,colors){return `<div class="seg ${colors?'':'plain'}" data-seg="${name}">${opts.map(([k,l,c])=>`<button type="button" data-v="${k}" ${c?`data-c="${c}"`:''} class="${k===val?'on':''}">${l}</button>`).join('')}<i class="thumb"></i></div>`}
-function placeThumb(s){const on=$('button.on',s)||$('button',s);if(!on)return;const t=$('.thumb',s);t.style.left=on.offsetLeft+'px';t.style.width=on.offsetWidth+'px';t.style.background=on.dataset.c||''}
+function placeThumb(s){const on=$('button.on',s);const t=$('.thumb',s);if(!on){t.style.width='0px';return}t.style.left=on.offsetLeft+'px';t.style.width=on.offsetWidth+'px';t.style.background=on.dataset.c||''}
 function field(label,name,val,type='text',extra=''){return `<div class="f"><label>${label}</label><input name="${name}" type="${type}" value="${esc(val??'')}" ${type==='number'?'inputmode="decimal" step="any"':''} ${extra}></div>`}
 let sheetCtx=null;
 function openSheet(title,body,{onSave,onDelete,saveLabel='Зберегти',onMount,locked,hist}={}){
@@ -992,7 +1041,7 @@ async function delRec(list,id,msg,before){closeSheet();const row=$(`#view .tr[da
   if(row&&!RM){const h=row.offsetHeight;row.style.overflow='hidden';try{await row.animate([{height:h+'px',opacity:1,transform:'none'},{height:h+'px',opacity:.4,transform:'translateX(-30px)',offset:.4},{height:'0px',opacity:0,transform:'translateX(-40px)',paddingTop:'0px',paddingBottom:'0px'}],{duration:420,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'}).finished}catch(_){}}
   before&&before();remove(list,id);done(msg)}
 
-function saleForm(id){const s=id?D.sales.find(x=>x.id===id):{date:todayISO(),status:'new',pay:'pre',qty:1,prepaid:false};if(!s)return;
+function saleForm(id){const s=id?D.sales.find(x=>x.id===id):{date:todayISO(),status:'new',pay:'pre',qty:1,prepaid:false,paidAll:false,holder:S.me};if(!s)return;
   const prods=D.products.filter(p=>leftOf(p)>0||p.id===s.productId);
   const opts=`<option value="">— не зі складу —</option>`+prods.map(p=>`<option value="${p.id}" ${p.id===s.productId?'selected':''}>${esc(p.name)} · лишилось ${leftOf(p)}</option>`).join('');
   const cl=contactLink(s.contact);
@@ -1005,6 +1054,8 @@ function saleForm(id){const s=id?D.sales.find(x=>x.id===id):{date:todayISO(),sta
   <div class="szq szpick" id="szPick"></div>
   <div class="f"><label>Оплата</label>${seg('pay',[['pre','Передплата'],['full','Повна'],['cod','Накладений']],s.pay||'pre')}</div>
   <label class="sw" id="preSw" style="${s.pay==='pre'?'':'display:none'}"><input type="checkbox" name="prepaid" ${s.prepaid?'checked':''}><i></i><span>Передплату 100 ₴ отримано</span></label>
+  <label class="sw" id="paidSw"><input type="checkbox" name="paidAll" ${isPaid(s)?'checked':''}><i></i><span>Усю суму отримано<small>якщо ні — продаж буде в «Чекаємо гроші»</small></span></label>
+  ${memberSeg('holder','Гроші в кого',s.holder)}
   <div class="f" style="margin-top:8px"><label>Статус</label>${seg('status',Object.entries(SALE_ST).map(([k,[l,c]])=>[k,l,c]),s.status||'new',true)}</div>
   <div class="row2">${field('ТТН Нової пошти','ttn',s.ttn,'text','inputmode="numeric" placeholder="20450…"')}${field('Дата','date',s.date,'date')}</div>
   <div class="f"><label>Нотатка</label><textarea name="note" placeholder="Адреса, відділення, побажання">${esc(s.note||'')}</textarea></div>`,
@@ -1021,7 +1072,7 @@ function saleForm(id){const s=id?D.sales.find(x=>x.id===id):{date:todayISO(),sta
      f.size.addEventListener('input',pick);
      $('#pSel',sh).onchange=e=>{const p=prodById(e.target.value);$('#itemF',sh).style.display=p?'none':'';if(p){if(!f.price.value)f.price.value=p.price||'';const rows=sizeRows(p).filter(x=>x.left>0);if(rows.length===1)f.size.value=rows[0].s}pick()};
      pick();
-     sh.addEventListener('segchange',e=>{if(e.detail.name==='pay')$('#preSw',sh).style.display=e.detail.value==='pre'?'':'none'})}})}
+     sh.addEventListener('segchange',e=>{if(e.detail.name==='pay'){$('#preSw',sh).style.display=e.detail.value==='pre'?'':'none';if(e.detail.value==='full')f.paidAll.checked=true}})}})}
 
 const SZ_QUICK=['XS','S','M','L','XL','XXL','ONE SIZE'];
 function szRowHTML(x,sold){return `<div class="szr"><input class="sz-s" value="${esc(x.s||'')}" placeholder="Розмір" maxlength="12"><div class="step"><button type="button" data-st="-1" aria-label="Менше">−</button><input class="sz-q" type="number" inputmode="numeric" min="0" value="${num(x.q)}"><button type="button" data-st="1" aria-label="Більше">+</button></div><span class="szl">${sold?`продано <b>${sold}</b>`:''}</span><button type="button" class="sz-x" aria-label="Прибрати">${ic('x',14)}</button></div>`}
@@ -1081,7 +1132,7 @@ function prodForm(id,prefill){const p=id?prodById(id):Object.assign({sizes:[{s:'
          p.tg=pp.tg;$('#tgb',sh).innerHTML=tgBlock();renderView(true)}catch(err){toast('Telegram: '+tgErr(err));b.disabled=false;b.textContent=t0}});
    }})}
 
-function buyForm(id){const p=id?D.purchases.find(x=>x.id===id):{date:todayISO(),status:'ordered',tariffUsd:17.6,rateCny:R().cny,rateUsd:R().usd};if(!p)return;
+function buyForm(id,pre){const p=id?D.purchases.find(x=>x.id===id):Object.assign({date:todayISO(),status:'ordered',tariffUsd:17.6,rateCny:R().cny,rateUsd:R().usd,payer:S.me},pre||{});if(!p)return;
   openSheet(id?'Закупівля':'Нова закупівля',
   `${metaLine(id&&p)}${id&&p.track?`<div class="quick"><a href="${trackLink(p.track)}" target="_blank" rel="noopener">${ic('ext',14)} Відстежити трек</a></div>`:''}
   ${field('Що замовили','title',p.title,'text','placeholder="Худі + футболки, партія 3"')}
@@ -1089,6 +1140,7 @@ function buyForm(id){const p=id?D.purchases.find(x=>x.id===id):{date:todayISO(),
   <div class="row3">${field('Сума товару, ¥','sumCny',p.sumCny,'number')}${field('Вага, кг','weight',p.weight,'number')}${field('Тариф, $/кг','tariffUsd',p.tariffUsd,'number')}</div>
   <div class="row3">${field('Курс ₴ за ¥','rateCny',p.rateCny||R().cny,'number')}${field('Курс ₴ за $','rateUsd',p.rateUsd||R().usd,'number')}${field('Інше, ₴','extra',p.extra,'number','placeholder="мито, ПДВ"')}</div>
   <div class="calc"><span class="muted">Разом <small id="bdel"></small></span><b id="btot">—</b></div>
+  ${memberSeg('payer','Хто платив',p.payer)}
   <div class="row2">${field('Посередник / карго','cargo',p.cargo,'text','placeholder="Cargo UA"')}${field('Трек-номер','track',p.track,'text','spellcheck="false"')}</div>
   <div class="f"><label>Статус</label>${seg('status',Object.entries(BUY_ST).map(([k,[l,c]])=>[k,l,c]),p.status||'ordered',true)}</div>
   <div id="recF" style="${p.status==='arrived'?'':'display:none'}">${field('Дата отримання','received',p.received||todayISO(),'date')}</div>
@@ -1098,9 +1150,10 @@ function buyForm(id){const p=id?D.purchases.find(x=>x.id===id):{date:todayISO(),
    onMount:sh=>{const f=$('#sform');const up=()=>{const x={sumCny:f.sumCny.value,weight:f.weight.value,tariffUsd:f.tariffUsd.value,rateCny:f.rateCny.value,rateUsd:f.rateUsd.value,extra:f.extra.value};$('#btot',sh).textContent=money(buyTotal(x));const dl=buyDelivery(x);$('#bdel',sh).textContent=dl?'доставка '+money(dl)+(num(f.qty.value)?' · '+money(buyTotal(x)/num(f.qty.value))+'/шт':''):''};
      $$('input',f).forEach(i=>i.addEventListener('input',up));up();sh.addEventListener('segchange',e=>{if(e.detail.name==='status')$('#recF',sh).style.display=e.detail.value==='arrived'?'':'none'})}})}
 
-function expForm(id){const e=id?D.expenses.find(x=>x.id===id):{date:todayISO()};if(!e)return;
+function expForm(id){const e=id?D.expenses.find(x=>x.id===id):{date:todayISO(),payer:S.me};if(!e)return;
   openSheet(id?'Витрата':'Нова витрата',`${metaLine(id&&e)}${field('Стаття','title',e.title,'text','placeholder="Пакети, реклама…" list="expl"')}<datalist id="expl">${['Пакування (пакети, бирки)','Реклама Instagram/TikTok/TG',"Сім-карта і зв'язок",'Зразки з Китаю','Фотосесія','Нова пошта'].map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
   <div class="row2">${field('Сума, ₴','amount',e.amount,'number')}${field('Дата','date',e.date,'date')}</div>
+  ${memberSeg('payer','Хто платив',e.payer)}
   <div class="f"><label>Коментар</label><textarea name="note">${esc(e.note||'')}</textarea></div>`,
   {hist:id,onSave:d=>{if(!d.title||!num(d.amount)){toast('Вкажи статтю і суму');return false}d.amount=num(d.amount);upsert('expenses',id,d);done(id?'Збережено':'Витрату додано')},onDelete:id?()=>delRec('expenses',id,'Витрату видалено'):null})}
 
@@ -1125,6 +1178,7 @@ function settingsForm(){const r=R();
   <div class="btns" style="margin:0 0 10px"><button type="button" class="btn ghost stockbtn" data-act="tg-find">${ic('search',13)} Знайти канал</button></div>
   <div class="pick" id="tgChats"></div>
   <div class="f"><label>Канал або група (знайдеться сам або впиши ID / @нік)</label><input name="tgChat" autocomplete="off" spellcheck="false" placeholder="-100… або @mychannel"></div>`}
+  <div class="sec-t">Застосунок</div>${appBlock()}
   <div class="sec-t">Хто я на цьому пристрої</div>
   <div class="btns" style="margin-top:0">${meM()?`<span class="pick"><button type="button" data-act="people">${avHTML(meM())}${esc(meM().nick)}</button></span>`:''}<button type="button" class="btn ghost" data-act="whoami">${ic('user',14)} Змінити</button></div>
   <div class="sec-t">Дані</div>
@@ -1173,13 +1227,22 @@ document.addEventListener('click',e=>{
     case 'whoami':whoSheet(false);break;
     case 'pick-me':setMe(id);break;
     case 'rename':renameMember(id);break;
+    case 'partners':partnersSheet();break;
+    case 'add-tr':trForm();break;
+    case 'edit-tr':trForm(id);break;
+    case 'settle':trForm(null,{from:a.dataset.from,to:a.dataset.to,amount:a.dataset.amt,note:'Розрахунок'});break;
+    case 'assign-all':assignAll(id);break;
+    case 'got-money':{haptic();const r=a.getBoundingClientRect();upsert('sales',id,{paidAll:true,prepaid:true});done('Гроші отримано');confetti(r.left+r.width/2,r.top+r.height/2,16)}break;
+    case 'wait-all':S.f.sales='wait';go('sales');break;
+    case 'calc':calcSheet();break;
+    case 'install':if(installEvt){installEvt.prompt();installEvt.userChoice.finally(()=>{installEvt=null;closeSheet()})}break;
     case 'st-menu':e.stopPropagation();stMenu(a,id);break;
     case 'copy-ttn':{const s=D.sales.find(x=>x.id===id);if(s)copyText(s.ttn).then(ok=>toast(ok?'ТТН скопійовано':'Не вдалося скопіювати'))}break;
     case 'msg-client':{const s=D.sales.find(x=>x.id===id);if(!s)break;const txt=clientMsg(s);if(navigator.share&&matchMedia('(pointer:coarse)').matches)navigator.share({text:txt}).catch(()=>{});else copyText(txt).then(ok=>toast(ok?'Повідомлення скопійовано — встав у чат':'Не вдалося скопіювати'))}break;
     case 'journal':S.lf={by:'all',k:'all',n:60};journalSheet();break;
     case 'lf':{const[k,v]=a.dataset.v.split(':');S.lf[k]=v;S.lf.n=60;haptic();journalSheet(true)}break;
     case 'lmore':S.lf.n+=60;journalSheet(true);break;
-    case 'open-rec':{const f={sales:saleForm,products:prodForm,purchases:buyForm,expenses:expForm}[a.dataset.k];if(f&&(D[a.dataset.k]||[]).some(x=>x.id===id))f(id);else toast('Цей запис уже видалено')}break;
+    case 'open-rec':{const f={transfers:trForm,sales:saleForm,products:prodForm,purchases:buyForm,expenses:expForm}[a.dataset.k];if(f&&(D[a.dataset.k]||[]).some(x=>x.id===id))f(id);else toast('Цей запис уже видалено')}break;
     case 'tg-find':tgFind();break;
     case 'tg-pick':{const f=$('#sform');if(f&&f.tgChat){f.tgChat.value=a.dataset.chat;$$('#tgChats button').forEach(x=>x.classList.toggle('sel',x===a));haptic()}}break;
     case 'tg-test':tgCall(D.tg.token,'sendMessage',{chat_id:D.tg.chat,text:'✅ Mason CRM на звʼязку'}).then(()=>toast('Тест надіслано')).catch(e=>toast('Telegram: '+tgErr(e)));break;
@@ -1334,28 +1397,114 @@ function lowCard(){const low=[];for(const p of D.products)for(const x of sizeRow
   return `<div class="card lift" ${delay(7)}><div class="c-head"><span class="badge" style="background:color-mix(in srgb,var(--amber) 18%,transparent);color:var(--amber)">${ic('box',15)}</span>Закінчується${low.length?`<div class="r"><span class="tag">${low.length}</span></div>`:''}</div>
   ${low.length?low.slice(0,6).map(({p,x})=>`<div class="rowline" style="cursor:pointer" data-act="edit-prod" data-id="${p.id}"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(p.name)}${x.s?` <b style="display:inline">· ${esc(x.s)}</b>`:''}</span>${x.left>0?'<span class="pill" style="--c:#F59E0B">1 шт</span>':'<span class="pill" style="--c:#EF4444">немає</span>'}</div>`).join(''):'<div class="empty"><b>Усього вистачає</b>Тут зʼявляться розміри, що закінчуються</div>'}</div>`}
 
+/* ============ partners / money / calculator / app ============ */
+const nickOf=id=>{const m=id&&memberBy(id);return m?m.nick:''};
+function memberSeg(name,label,val){if(!D.members.length)return '';return `<div class="f"><label>${label}</label>${seg(name,D.members.map(m=>[m.id,m.nick]),val||'')}</div>`}
+function partnerCalc(){const ms=D.members;const acc=new Map(ms.map(m=>[m.id,{m,paid:0,held:0,out:0,in:0}]));let un=0;
+  for(const p of D.purchases){const a=acc.get(p.payer);if(a)a.paid+=buyTotal(p);else un++}
+  for(const e of D.expenses){const a=acc.get(e.payer);if(a)a.paid+=num(e.amount);else un++}
+  for(const s of D.sales){const r=received(s);if(!r)continue;const a=acc.get(s.holder);if(a)a.held+=r;else un++}
+  for(const t of D.transfers){const f=acc.get(t.from),to=acc.get(t.to);if(f&&to){f.out+=num(t.amount);to.in+=num(t.amount)}}
+  const rows=[...acc.values()];const P=rows.reduce((x,r)=>x+r.held-r.paid,0);const custom=D.split&&D.split.mode==='custom';let tot=0;
+  rows.forEach(r=>{r.share=custom?num((D.split.pct||{})[r.m.id]):1;tot+=r.share});rows.forEach(r=>{r.share=tot?r.share/tot:1/rows.length;r.bal=r.paid-r.held+r.out-r.in+r.share*P});
+  const cr=rows.filter(r=>r.bal>0.5).map(r=>({id:r.m.id,v:r.bal})).sort((a,b)=>b.v-a.v),db=rows.filter(r=>r.bal<-0.5).map(r=>({id:r.m.id,v:-r.bal})).sort((a,b)=>b.v-a.v);const settle=[];
+  let i=0,j=0;while(i<db.length&&j<cr.length){const v=Math.min(db[i].v,cr[j].v);if(v>=1)settle.push({from:db[i].id,to:cr[j].id,amt:v});db[i].v-=v;cr[j].v-=v;if(db[i].v<0.5)i++;if(cr[j].v<0.5)j++}
+  return{rows,P,un,settle}}
+const debtHTML=x=>`<div class="debt">${avHTML(memberBy(x.from))}<div class="arrow"><span data-count="${Math.round(x.amt)}" data-fmt="money">${money(x.amt)}</span><i></i></div>${avHTML(memberBy(x.to))}</div><p class="debt-t"><b>${esc(nickOf(x.from))}</b> має віддати <b>${esc(nickOf(x.to))}</b></p>`;
+function partnerCard(){
+  if(D.members.length<2)return `<div class="card lift span2" ${delay(8)}><div class="c-head"><span class="badge b">${ic('user',15)}</span>Розрахунки між нами</div><div class="empty"><b>Потрібні двоє</b>Коли друг вибере свій нік, тут буде видно, хто кому винен</div></div>`;
+  const pc=partnerCalc();
+  return `<div class="card lift span2" data-act="partners" style="cursor:pointer" ${delay(8)}><div class="c-head"><span class="badge b">${ic('user',15)}</span>Розрахунки між нами<div class="r"><span class="tag">детальніше →</span></div></div>
+  ${pc.settle.length?pc.settle.slice(0,2).map(debtHTML).join(''):'<div class="debt ok">✓ Ви в розрахунку</div>'}
+  <div class="split">${pc.rows.slice(0,2).map(r=>`<div><small>${esc(r.m.nick)} вклав</small><b>${money(r.paid)}</b></div>`).join('')}</div>${pc.un?`<p class="hint" style="margin:10px 0 0">⚠︎ ${pc.un} ${plur(pc.un,'запис','записи','записів')} без «чиї гроші» — відкрий, щоб призначити</p>`:''}</div>`}
+function waitCard(){const W=D.sales.filter(s=>waiting(s)>0).sort((a,b)=>(b.date||'').localeCompare(a.date||''));const tot=W.reduce((a,s)=>a+waiting(s),0);const pre=W.filter(s=>s.pay==='pre'&&!s.prepaid).length;
+  return `<div class="card lift span2" ${delay(9)}><div class="c-head"><span class="badge" style="background:color-mix(in srgb,var(--amber) 18%,transparent);color:var(--amber)">${ic('cash',15)}</span>Чекаємо гроші${W.length?`<div class="r"><span class="tag">${W.length}</span></div>`:''}</div>
+  <div class="mid">${cnt(tot)}</div><small style="margin:4px 0 8px">${W.length?`${W.length} ${plur(W.length,'продаж','продажі','продажів')}${pre?` · ${pre} без передоплати`:''}`:'усі гроші вже на руках'}</small>
+  ${W.slice(0,4).map(s=>`<div class="rowline" data-act="edit-sale" data-id="${s.id}" style="cursor:pointer"><div style="min-width:0"><b style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(s.client||'Без імені')}</b><small>${s.pay==='pre'&&!s.prepaid?'чекаємо передоплату':s.pay==='pre'?'залишок після примірки':s.pay==='cod'?'накладений платіж':'оплата'} · ${((SALE_ST[s.status]||[''])[0]).toLowerCase()}</small></div><span style="display:flex;align-items:center;gap:10px;flex:none"><b>${money(waiting(s))}</b><button type="button" class="okbtn" data-act="got-money" data-id="${s.id}" aria-label="Гроші отримано" title="Гроші отримано"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></span></div>`).join('')}
+  ${W.length>4?`<button class="tag" data-act="wait-all" style="margin-top:10px">ще ${W.length-4} →</button>`:''}</div>`}
+function partnersSheet(){const pc=partnerCalc();const ms=D.members;
+  const body=`${ms.length<2?'<div class="tgbox"><b>Поки тут одна людина</b><small>Коли друг вибере свій нік, розрахунок запрацює.</small></div>':pc.settle.length?pc.settle.map(x=>`<div class="tgbox">${debtHTML(x)}<div class="btns" style="justify-content:center;margin-top:6px"><button type="button" class="btn blue stockbtn" data-act="settle" data-from="${x.from}" data-to="${x.to}" data-amt="${Math.round(x.amt)}">${ic('cash',13)} Розрахувались — записати переказ</button></div></div>`).join(''):'<div class="tgbox" style="text-align:center"><div class="debt ok" style="padding:6px 0">✓ Ви в розрахунку</div><small>Ніхто нікому нічого не винен</small></div>'}
+  ${pc.un&&ms.length?`<div class="calc" style="display:block"><b style="font-size:14px">⚠︎ ${pc.un} ${plur(pc.un,'запис','записи','записів')} без «чиї гроші»</b><small>Старі записи, зроблені до цієї функції. Признач їх одним натиском:</small><div class="btns" style="margin-top:8px">${ms.map(m=>`<button type="button" class="btn ghost stockbtn" data-act="assign-all" data-id="${m.id}">Усі на ${esc(m.nick)}</button>`).join('')}</div></div>`:''}
+  <div class="sec-t">Хто скільки</div>
+  ${pc.rows.map(r=>`<div class="prow">${avHTML(r.m)}<div class="pgrid"><b>${esc(r.m.nick)}</b><span>вклав (закупки, витрати)</span><em>${money(r.paid)}</em><span>отримав із продажів</span><em>${money(r.held)}</em>${r.out||r.in?`<span>перекази</span><em>${r.in-r.out>=0?'+':'−'}${money(Math.abs(r.in-r.out))}</em>`:''}<span>частка результату · ${Math.round(r.share*100)}%</span><em class="${pc.P<0?'neg':'pos'}">${smoney(r.share*pc.P)}</em><span style="color:var(--ink);font-weight:700">підсумок</span><em class="${r.bal>0.5?'pos':r.bal<-0.5?'neg':''}">${Math.abs(r.bal)<1?'0 ₴':(r.bal>0?'має отримати ':'має віддати ')+money(Math.abs(r.bal))}</em></div></div>`).join('')}
+  <div class="calc"><span class="muted">Спільний результат<small>гроші, що прийшли − закупки − витрати</small></span><b class="${pc.P<0?'neg':'pos'}">${smoney(pc.P)}</b></div>
+  <p class="hint">Поки товар не продано, результат «у мінусі» — цей мінус ділиться між вами так само, як прибуток. Гроші з «Чекаємо гроші» рахуються, щойно відмітиш, що отримав.</p>
+  <div class="sec-t">Як ділимо</div>
+  ${seg('splitMode',[['equal','Порівну'],['custom','Свої відсотки']],D.split.mode||'equal')}
+  <div id="pctBox" class="row2" style="margin-top:10px;${D.split.mode==='custom'?'':'display:none'}">${ms.map(m=>field(esc(m.nick)+', %','pct_'+m.id,(D.split.pct||{})[m.id]??Math.round(100/Math.max(1,ms.length)),'number')).join('')}</div>
+  <div class="sec-t">Перекази між вами</div>
+  ${D.transfers.length?[...D.transfers].sort((a,b)=>(b.date||'').localeCompare(a.date||'')).map(t=>`<div class="rowline" style="cursor:pointer" data-act="edit-tr" data-id="${t.id}"><span>${esc(nickOf(t.from))} → ${esc(nickOf(t.to))}<small>${fdate(t.date)}${t.note?' · '+esc(t.note):''}</small></span><b>${money(num(t.amount))}</b></div>`).join(''):'<p class="hint">Ще не було. Коли один віддає іншому гроші — запиши переказ, і борг перерахується.</p>'}
+  <div class="btns"><button type="button" class="btn ghost" data-act="add-tr">${ic('plus',14)} Переказ</button></div>`;
+  openSheet('Розрахунки між нами',body,{saveLabel:'Зберегти поділ',
+    onSave:d=>{const mode=d.splitMode||'equal';const pct={};if(mode==='custom'){let sum=0;ms.forEach(m=>{pct[m.id]=num(d['pct_'+m.id]);sum+=pct[m.id]});if(Math.round(sum)!==100){toast('Сума відсотків має бути 100, зараз '+Math.round(sum));return false}}
+      D.split={mode,pct,u:Date.now()};persist();renderView(true);toast('Збережено')},
+    onMount:sh=>{countUp(sh);sh.addEventListener('segchange',e=>{if(e.detail.name==='splitMode')$('#pctBox',sh).style.display=e.detail.value==='custom'?'':'none'})}})}
+function trForm(id,pre){const other=(D.members.find(m=>m.id!==S.me)||{}).id;const t=id?D.transfers.find(x=>x.id===id):Object.assign({date:todayISO(),from:S.me,to:other},pre||{});if(!t)return;
+  const opts=D.members.map(m=>[m.id,m.nick]);
+  openSheet(id?'Переказ':'Новий переказ',`${metaLine(id&&t)}<div class="f"><label>Хто віддав гроші</label>${seg('from',opts,t.from)}</div><div class="f"><label>Кому</label>${seg('to',opts,t.to)}</div>
+  <div class="row2">${field('Сума, ₴','amount',t.amount,'number')}${field('Дата','date',t.date,'date')}</div>${field('Коментар','note',t.note,'text','placeholder="Готівкою / на карту"')}`,
+  {hist:id,onSave:d=>{if(!d.from||!d.to||d.from===d.to){toast('Вибери, хто й кому');return false}if(!num(d.amount)){toast('Вкажи суму');return false}d.amount=num(d.amount);upsert('transfers',id,d);done(id?'Збережено':'Переказ записано');setTimeout(partnersSheet,420)},
+   onDelete:id?()=>{remove('transfers',id);closeSheet();done('Переказ видалено')}:null})}
+function assignAll(mid){const m=memberBy(mid);if(!m)return;let n=0;const now=Date.now();
+  for(const p of D.purchases)if(!memberBy(p.payer)){p.payer=mid;p.u=now;n++}
+  for(const e of D.expenses)if(!memberBy(e.payer)){e.payer=mid;e.u=now;n++}
+  for(const s of D.sales)if(received(s)&&!memberBy(s.holder)){s.holder=mid;s.u=now;n++}
+  logAct('assign','members',m,[['записів',String(0),String(n)]]);haptic();persist();renderView(true);partnersSheet();toast(`${n} ${plur(n,'запис','записи','записів')} → ${m.nick}`)}
+const niceUp=x=>x<=0?0:Math.ceil((x+10)/50)*50-10;
+function calcSheet(){const r=R();const last=[...D.purchases].sort((a,b)=>(b.date||'').localeCompare(a.date||''))[0]||{};const st=calcSheet.st||(calcSheet.st={m:100});
+  openSheet('Калькулятор закупки',`<p class="hint" style="margin:-6px 0 14px">Порахуй, чи вигідно брати річ, ще до замовлення.</p>
+  <div class="row2">${field('Ціна за 1 шт, ¥','c_cny',st.cny,'number','placeholder="120"')}${field('Вага 1 шт, кг','c_w',st.w,'number','placeholder="0.8"')}</div>
+  <div class="row3">${field('Кількість','c_q',st.q||10,'number')}${field('Тариф, $/кг','c_t',st.t||last.tariffUsd||17.6,'number')}${field('Інше, ₴/шт','c_x',st.x,'number','placeholder="пакет"')}</div>
+  <div class="row2">${field('Курс ₴ за ¥','c_rc',r.cny,'number')}${field('Курс ₴ за $','c_ru',r.usd,'number')}</div>
+  <div class="range"><div class="rg-h"><span>Націнка</span><b id="c_mv"></b></div><input type="range" class="rg" id="c_m" min="10" max="300" step="5" value="${st.m}"><div class="rg-ticks"><span>+10%</span><span>×2</span><span>×3</span><span>×4</span></div></div>
+  <div class="cres"><div><small>Собівартість / шт</small><b id="r_cost">—</b><small id="r_cost_d">&nbsp;</small></div><div class="hl"><small>Став ціну</small><b id="r_price">—</b><small id="r_marg">&nbsp;</small></div>
+  <div><small>Заробіток / шт</small><b id="r_prof">—</b><small>&nbsp;</small></div><div><small>Уся партія</small><b id="r_inv">—</b><small id="r_tot">&nbsp;</small></div></div>
+  ${field('Своя ціна продажу, ₴','c_p',st.p,'number','placeholder="перевірити свою ціну"')}
+  <div class="calc"><span class="muted">З твоєю ціною</span><b id="r_own">—</b></div>
+  ${field('Назва (для закупівлі)','c_n',st.n,'text','placeholder="Худі чорне oversize"')}`,
+  {saveLabel:'Створити закупівлю',
+   onSave:d=>{const q=Math.max(1,num(d.c_q)||1);closeSheet();setTimeout(()=>buyForm(null,{title:d.c_n||'',qty:q,sumCny:+(num(d.c_cny)*q).toFixed(2),weight:+(num(d.c_w)*q).toFixed(2),tariffUsd:num(d.c_t)||17.6,rateCny:num(d.c_rc),rateUsd:num(d.c_ru),extra:num(d.c_x)?Math.round(num(d.c_x)*q):''}),380);return false},
+   onMount:sh=>{const f=$('#sform');const set=(id,t)=>{const el=$('#'+id,sh);if(el.textContent!==t){el.textContent=t;if(!RM){el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump')}}};
+     const up=()=>{const cny=num(f.c_cny.value),w=num(f.c_w.value),q=Math.max(1,num(f.c_q.value)||1),t=num(f.c_t.value),x=num(f.c_x.value),rc=num(f.c_rc.value),ru=num(f.c_ru.value),m=+$('#c_m',sh).value;
+       Object.assign(st,{cny:f.c_cny.value,w:f.c_w.value,q:f.c_q.value,t:f.c_t.value,x:f.c_x.value,p:f.c_p.value,n:f.c_n.value,m});
+       const rg=$('#c_m',sh);rg.style.setProperty('--p',((m-10)/290*100)+'%');$('#c_mv',sh).textContent='+'+m+'% · ×'+(1+m/100).toFixed(m%100?2:0).replace(/\.?0+$/,'');
+       const goods=cny*rc,del=w*t*ru,cost=goods+del+x;if(!cost){['r_cost','r_price','r_prof','r_inv'].forEach(i=>set(i,'—'));$('#r_marg',sh).textContent=' ';$('#r_cost_d',sh).textContent=' ';$('#r_tot',sh).textContent=' ';$('#r_own',sh).textContent='—';return}
+       const price=niceUp(cost*(1+m/100)),prof=price-cost;
+       set('r_cost',money(cost));$('#r_cost_d',sh).textContent=`товар ${money(goods)} + доставка ${money(del)}`;set('r_price',money(price));$('#r_marg',sh).textContent=`маржа ${Math.round(prof/price*100)}%`;
+       set('r_prof',money(prof));set('r_inv',money(cost*q));$('#r_tot',sh).textContent=`заробіток ${money(prof*q)} з ${q} шт`;
+       const own=num(f.c_p.value);const o=$('#r_own',sh);if(own){const pr=own-cost;o.textContent=`${pr>=0?'+':'−'}${money(Math.abs(pr))} / шт · маржа ${Math.round(pr/own*100)}%`;o.className=pr<0?'neg':'pos'}else{o.textContent='—';o.className=''}};
+     $$('input',sh).forEach(i=>i.addEventListener('input',up));$('#c_m',sh).addEventListener('input',()=>{if(navigator.vibrate)navigator.vibrate(3)});up()}})}
+let installEvt=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e});
+function appBlock(){const sa=matchMedia('(display-mode: standalone)').matches||navigator.standalone;const ios=/iPhone|iPad/.test(navigator.userAgent);const inapp=/Telegram|Instagram|FBAN|FBAV/i.test(navigator.userAgent);
+  if(sa)return '<div class="tgbox"><b>✓ Відкрито як застосунок</b><small>Іконка Mason CRM уже на головному екрані.</small></div>';
+  if(installEvt)return `<div class="tgbox"><b>${ic('dl',15)} Встанови Mason CRM на телефон</b><small>Окрема іконка, відкривається без рядка браузера, працює й без інтернету.</small><div class="btns"><button type="button" class="btn blue stockbtn" data-act="install">Встановити</button></div></div>`;
+  return `<div class="tgbox"><b>${ic('dl',15)} Додай Mason CRM на головний екран</b><small>${inapp?'Спершу відкрий сайт у Safari або Chrome (меню «…» → «Відкрити в браузері»), потім: ':''}${ios?'Safari → кнопка «Поділитися» → «На екран Додому».':'Меню браузера (⋮) → «Встановити застосунок» або «Додати на головний екран».'}</small></div>`}
+if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+addEventListener('online',async()=>{if(S.mode!=='github'||!S.offline||!S.key)return;try{const remote=await pullData();D=merge(D,remote);S.offline=false;const b=$('.demo-banner.off');if(b)b.remove();renderView(true);dirty=true;flush();toast('Знову онлайн')}catch(e){}});
+
 /* ============ activity log ============ */
 const LOG_MAX=800;
 const LOGF={
- sales:[['client','клієнт'],['contact','контакт'],['productId','товар',v=>{const p=v&&prodById(v);return p?p.name:''}],['item','товар'],['size','розмір'],['qty','кількість',v=>String(Math.max(1,num(v)||1))],['price','ціна',v=>v===''||v==null?'':money(num(v))],['pay','оплата',v=>PAY[v]||''],['prepaid','передплата',v=>v?'отримано':'не отримано'],['status','статус',v=>(SALE_ST[v]||[''])[0]],['ttn','ТТН'],['date','дата',fdate],['note','нотатка']],
+ transfers:[['from','хто віддав',v=>nickOf(v)],['to','кому',v=>nickOf(v)],['amount','сума',v=>money(num(v))],['date','дата',fdate],['note','коментар']],
+ sales:[['client','клієнт'],['contact','контакт'],['productId','товар',v=>{const p=v&&prodById(v);return p?p.name:''}],['item','товар'],['size','розмір'],['qty','кількість',v=>String(Math.max(1,num(v)||1))],['price','ціна',v=>v===''||v==null?'':money(num(v))],['pay','оплата',v=>PAY[v]||''],['prepaid','передплата',v=>v?'отримано':'не отримано'],['status','статус',v=>(SALE_ST[v]||[''])[0]],['paidAll','оплата',v=>v===undefined?'':v?'отримано':'чекаємо'],['holder','гроші в',v=>nickOf(v)],['ttn','ТТН'],['date','дата',fdate],['note','нотатка']],
  products:[['name','назва'],['sizes','розміри',v=>sizesOf({sizes:v}).map(x=>(x.s||'шт')+': '+num(x.q)).join(', ')],['cost','собівартість',v=>v===''||v==null?'':money(num(v))],['price','ціна',v=>v===''||v==null?'':money(num(v))],['note','нотатка'],['photos','фото',v=>(v||[]).length+' шт']],
- purchases:[['title','назва'],['qty','кількість'],['sumCny','сума ¥'],['weight','вага, кг'],['tariffUsd','тариф $/кг'],['rateCny','курс ¥'],['rateUsd','курс $'],['extra','інше ₴'],['cargo','карго'],['track','трек'],['status','статус',v=>(BUY_ST[v]||[''])[0]],['received','отримано',fdate],['date','дата',fdate],['link','постачальник']],
- expenses:[['title','стаття'],['amount','сума',v=>money(num(v))],['date','дата',fdate],['note','коментар']]};
+ purchases:[['title','назва'],['qty','кількість'],['sumCny','сума ¥'],['weight','вага, кг'],['tariffUsd','тариф $/кг'],['rateCny','курс ¥'],['rateUsd','курс $'],['extra','інше ₴'],['cargo','карго'],['track','трек'],['status','статус',v=>(BUY_ST[v]||[''])[0]],['received','отримано',fdate],['date','дата',fdate],['link','постачальник'],['payer','платив',v=>nickOf(v)]],
+ expenses:[['title','стаття'],['amount','сума',v=>money(num(v))],['date','дата',fdate],['note','коментар'],['payer','платив',v=>nickOf(v)]]};
 const cut40=t=>{t=String(t??'');return t.length>40?t.slice(0,39)+'…':t};
 function diffRec(list,a,b){const out=[];for(const[k,l,f]of LOGF[list]||[]){const va=f?f(a[k]):String(a[k]??''),vb=f?f(b[k]):String(b[k]??'');if(String(va)!==String(vb))out.push([l,cut40(va),cut40(vb)])}return out}
 function recTitle(list,r){if(list==='sales'){const p=prodById(r.productId);return[r.client,p?p.name:r.item].filter(Boolean).join(' — ')+(num(r.price)?', '+money(saleSum(r)):'')}
-  if(list==='products')return r.name;if(list==='purchases')return r.title;if(list==='expenses')return `${r.title} · ${money(num(r.amount))}`;if(list==='members')return r.nick;return ''}
+  if(list==='products')return r.name;if(list==='purchases')return r.title;if(list==='expenses')return `${r.title} · ${money(num(r.amount))}`;if(list==='members')return r.nick;if(list==='transfers')return `${nickOf(r.from)} → ${nickOf(r.to)} · ${money(num(r.amount))}`;return ''}
 function logAct(a,k,r,c){if(!D)return;D.log.push({id:'l'+uid(),t:Date.now(),by:S.me||'',a,k,r:r.id,x:cut40(recTitle(k,r)),...(c&&c.length?{c}:{})});if(D.log.length>LOG_MAX)D.log=D.log.slice(-LOG_MAX)}
-const VERB={add:'додав',edit:'змінив',del:'видалив',stock:'поставив на склад',join:'приєднався',rename:'змінив нік',tgpub:'опублікував у Telegram',tgdel:'прибрав з Telegram'};
-const KACC={sales:'продаж',products:'товар',purchases:'закупівлю',expenses:'витрату',members:''};
-const LIC={add:'plus',edit:'pen',del:'trash',stock:'box',join:'user',rename:'pen',tgpub:'send',tgdel:'send'};
+const VERB={assign:'призначив старі записи на',add:'додав',edit:'змінив',del:'видалив',stock:'поставив на склад',join:'приєднався',rename:'змінив нік',tgpub:'опублікував у Telegram',tgdel:'прибрав з Telegram'};
+const KACC={transfers:'переказ',sales:'продаж',products:'товар',purchases:'закупівлю',expenses:'витрату',members:''};
+const LIC={assign:'user',add:'plus',edit:'pen',del:'trash',stock:'box',join:'user',rename:'pen',tgpub:'send',tgdel:'send'};
 function tStamp(t){const d=new Date(t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
 function logItem(e,compact){const m=memberBy(e.by);const exists=e.a!=='del'&&e.k!=='members'&&(D[e.k]||[]).some(x=>x.id===e.r);
   const what=e.k==='members'?(e.a==='join'?'':''):KACC[e.k]||'';
   const ch=e.c||[];const st=ch.find(x=>x[0]==='статус');
   const summary=compact&&ch.length?(st&&ch.length===1?`: ${esc(st[1])} → <b>${esc(st[2])}</b>`:` · ${ch.length===1?esc(ch[0][0]):ch.length+' '+plur(ch.length,'зміна','зміни','змін')}`):'';
   return `<div class="lg ${compact?'c':''}" ${exists?`data-act="open-rec" data-k="${e.k}" data-id="${e.r}"`:''}>${m?avHTML(m):'<span class="av" style="--c:var(--mute)">?</span>'}
-  <div><p><b>${esc(m?m.nick:'Хтось')}</b> ${VERB[e.a]||e.a} ${what} ${e.k==='members'&&e.a==='rename'?'':`<span class="lx">${esc(e.k==='members'?'':e.x)}</span>`}${summary}</p>
+  <div><p><b>${esc(m?m.nick:'Хтось')}</b> ${VERB[e.a]||e.a} ${what} ${e.k==='members'&&e.a==='rename'?'':`<span class="lx">${esc(e.k==='members'&&e.a!=='assign'?'':e.x)}</span>`}${summary}</p>
   ${!compact&&ch.length?`<ul>${ch.map(([l,a,b])=>`<li>${esc(l)}: <s>${esc(a||'—')}</s> → <b>${esc(b||'—')}</b></li>`).join('')}</ul>`:''}
   <small>${agoTxt(e.t)}${Date.now()-e.t>=3600e3?' · '+tStamp(e.t):''}</small></div><span class="lg-ic ${e.a}">${ic(LIC[e.a]||'clock',13)}</span></div>`}
 function dayLabel(t){const d=new Date(t),n=new Date();const a=isoOf(d),b=isoOf(n);const y=new Date(n);y.setDate(n.getDate()-1);if(a===b)return 'Сьогодні';if(a===isoOf(y))return 'Вчора';return d.getDate()+' '+MONTHS[d.getMonth()]+(d.getFullYear()!==n.getFullYear()?' '+d.getFullYear():'')}
@@ -1365,7 +1514,7 @@ function journalSheet(keep){const f=S.lf||(S.lf={by:'all',k:'all',n:60});
   const list=[...D.log].reverse().filter(e=>(f.by==='all'||e.by===f.by)&&(f.k==='all'||e.k===f.k));
   const chip=(k,v,l,c)=>`<button type="button" class="chip ${f[k]===v?'on':''}" data-act="lf" data-v="${k}:${v}">${l}${c!==undefined?`<em>${c}</em>`:''}</button>`;
   const body=`<div class="lfil"><div class="chips">${chip('by','all','Усі',D.log.length)}${D.members.map(m=>chip('by',m.id,esc(m.nick),D.log.filter(e=>e.by===m.id).length)).join('')}</div>
-    <div class="chips">${chip('k','all','Усе')}${chip('k','sales','Продажі')}${chip('k','products','Склад')}${chip('k','purchases','Закупівлі')}${chip('k','expenses','Витрати')}</div></div>
+    <div class="chips">${chip('k','all','Усе')}${chip('k','sales','Продажі')}${chip('k','products','Склад')}${chip('k','purchases','Закупівлі')}${chip('k','expenses','Витрати')}${chip('k','transfers','Розрахунки')}</div></div>
     <div class="lgs">${list.length?logGroups(list.slice(0,f.n)):'<div class="empty"><b>Нічого немає</b>Дії зʼявляться тут, щойно хтось щось додасть чи змінить</div>'}</div>
     ${list.length>f.n?`<div class="btns"><button type="button" class="btn ghost wide" data-act="lmore">Показати ще</button></div>`:''}
     <p class="hint" style="margin-top:14px">Зберігаються останні ${LOG_MAX} дій. Записи до появи журналу тут не видно.</p>`;
