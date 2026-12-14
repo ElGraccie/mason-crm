@@ -695,9 +695,9 @@ function normalize(d){d=Object.assign(emptyData(),d||{});for(const k of['sales',
 function merge(local,remote){
   const out=Object.assign({},remote);out.deleted=Object.assign({},remote.deleted,local.deleted);
   out.split=((local.split&&local.split.u)||0)>((remote.split&&remote.split.u)||0)?local.split:remote.split;
-  for(const k of['pay','bk','tplMeta','togetherDone']){const L=local[k],Rm=remote[k];out[k]=((L&&L.u)||0)>((Rm&&Rm.u)||0)?L:Rm}if(((local.tplMeta&&local.tplMeta.u)||0)>((remote.tplMeta&&remote.tplMeta.u)||0))out.tpl=local.tpl;
-  for(const k of['sales','products','purchases','expenses','members','transfers']){const m=new Map();for(const r of remote[k]||[])m.set(r.id,r);for(const r of local[k]||[]){const o=m.get(r.id);if(!o||(r.u||0)>(o.u||0))m.set(r.id,r)}out[k]=[...m.values()].filter(r=>!out.deleted[r.id])}
-  {const m=new Map();for(const e of[...(remote.log||[]),...(local.log||[])])m.set(e.id,e);out.log=[...m.values()].sort((a,b)=>a.t-b.t).slice(-LOG_MAX)}
+  for(const k of['pay','bk','tplMeta','togetherDone','rp','wipe']){const L=local[k],Rm=remote[k];out[k]=((L&&L.u)||0)>((Rm&&Rm.u)||0)?L:Rm}if(((local.tplMeta&&local.tplMeta.u)||0)>((remote.tplMeta&&remote.tplMeta.u)||0))out.tpl=local.tpl;
+  for(const k of['sales','products','purchases','expenses','members','transfers']){const m=new Map();for(const r of remote[k]||[])m.set(r.id,r);for(const r of local[k]||[]){const o=m.get(r.id);if(!o||(r.u||0)>(o.u||0))m.set(r.id,r)}out[k]=[...m.values()].filter(r=>{const t=out.deleted[r.id];return !t||(r.u||0)>t})}
+  {const m=new Map();for(const e of[...(remote.log||[]),...(local.log||[])])m.set(e.id,e);const wt=(out.wipe&&out.wipe.t)||0;out.log=[...m.values()].filter(e=>e.t>=wt).sort((a,b)=>a.t-b.t).slice(-LOG_MAX)}
   out.rates=(local.rates.u||0)>(remote.rates.u||0)?local.rates:remote.rates;out.pk=remote.pk||local.pk;out.tg=((local.tg&&local.tg.u)||0)>((remote.tg&&remote.tg.u)||0)?local.tg:remote.tg;out.u=Date.now();return out;
 }
 const R=()=>D.rates;
@@ -1300,6 +1300,34 @@ function toStock(id){const p=D.purchases.find(x=>x.id===id);if(!p)return;if((p.i
 /* settings */
 async function updateRates(silent){try{const r=await fetch('https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?json',{cache:'no-store'});const a=await r.json();const g=c=>(a.find(x=>x.cc===c)||{}).rate;const usd=g('USD'),cny=g('CNY');if(!usd||!cny)throw 0;
   D.rates=Object.assign({},D.rates,{usd:+usd.toFixed(2),cny:+cny.toFixed(2),fetched:Date.now(),u:Date.now()});persist();if(!silent)toast(`Курс НБУ: $ ${D.rates.usd} · ¥ ${D.rates.cny}`);return true}catch(e){if(!silent)toast('Не вдалося взяти курс НБУ');return false}}
+/* wipe with its own password */
+const WIPE_K=['sales','products','purchases','expenses','transfers'];
+async function rpHash(pw,salt){const base=await crypto.subtle.importKey('raw',te.encode(pw),'PBKDF2',false,['deriveBits']);return b64e(new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',salt,iterations:150000,hash:'SHA-256'},base,256)))}
+async function rpCheck(pw){return !!(D.rp&&D.rp.h)&&await rpHash(pw,b64d(D.rp.s))===D.rp.h}
+async function rpSet(pw){const salt=crypto.getRandomValues(new Uint8Array(16));D.rp={s:b64e(salt),h:await rpHash(pw,salt),by:S.me||'',u:Date.now()};persist()}
+function rpSheet(change){
+  openSheet(change?'Змінити пароль очищення':'Пароль для очищення',`<p class="hint" style="margin:0 0 12px">${change?'Спершу введи старий пароль.':'Придумай пароль, без якого базу не можна буде стерти. Він <b>окремий</b> від пароля входу на сайт. Якщо його забути — очистити все одним натиском не вийде (записи можна видаляти по одному).'}</p>
+  ${change?`<div class="f"><label>Старий пароль</label><input type="password" name="old" autocomplete="off"></div>`:''}
+  <div class="row2"><div class="f"><label>${change?'Новий пароль':'Пароль'}</label><input type="password" name="p1" autocomplete="new-password"></div><div class="f"><label>Повтори</label><input type="password" name="p2" autocomplete="new-password"></div></div>`,
+  {saveLabel:change?'Змінити':'Встановити пароль',onSave:d=>{
+    if((d.p1||'').length<4){toast('Пароль від 4 символів');return false}if(d.p1!==d.p2){toast('Паролі не збігаються');return false}
+    (async()=>{if(change&&!(await rpCheck(d.old||''))){toast('Старий пароль невірний');haptic();return}await rpSet(d.p1);toast(change?'Пароль змінено':'Пароль встановлено');change?closeSheet():wipeSheet()})();return false}})}
+function wipeSheet(){
+  if(!(D.rp&&D.rp.h)){rpSheet(false);return}
+  const n=k=>D[k].length;const gone=[['sales','продаж','продажі','продажів'],['products','товар','товари','товарів'],['purchases','закупка','закупки','закупок'],['expenses','витрата','витрати','витрат'],['transfers','переказ','перекази','переказів']].filter(x=>n(x[0])).map(x=>`${n(x[0])} ${plur(n(x[0]),x[1],x[2],x[3])}`);
+  openSheet('Почати з нуля',`<div class="calc" style="display:block;border:1px solid color-mix(in srgb,var(--red) 40%,transparent)"><b style="font-size:14px;color:var(--red)">Буде стерто</b><small style="display:block;margin-top:4px">${gone.length?gone.join(', '):'записів немає'}, а також журнал дій і розрахунки між вами. У друга зникне теж.</small></div>
+  <div class="calc" style="display:block"><b style="font-size:14px">Залишиться</b><small style="display:block;margin-top:4px">Ваші ніки, пароль входу, шаблони повідомлень, картка, Telegram-бот і курс валют. Пости, вже опубліковані в Telegram, лишаться в каналі.</small></div>
+  <p class="hint">Перед очищенням сайт сам скачає резервну копію — з неї можна все повернути («Налаштування → Відновити»).</p>
+  <div class="f"><label>Пароль очищення</label><input type="password" name="rpw" autocomplete="off"></div>
+  <div class="f"><label>Напиши ВИДАЛИТИ</label><input name="word" autocomplete="off" spellcheck="false"></div>
+  <button type="button" class="tag" data-act="rp-change" style="margin-bottom:6px">Змінити пароль очищення</button>`,
+  {saveLabel:'Стерти все',onSave:d=>{
+    if((d.word||'').trim().toUpperCase()!=='ВИДАЛИТИ'){toast('Напиши слово ВИДАЛИТИ');haptic();return false}
+    (async()=>{if(!(await rpCheck(d.rpw||''))){toast('Невірний пароль очищення');haptic();return}
+      download(`mason-crm-backup-${todayISO()}-before-reset.json`,JSON.stringify(D,null,1),'application/json');
+      const now=Date.now();for(const k of WIPE_K){D[k].forEach(r=>D.deleted[r.id]=now);D[k]=[]}D.log=[];D.wipe={t:now,u:now};D.bk={t:now,by:S.me||'',u:now};
+      D.log.push({id:'l'+uid(),t:now,by:S.me||'',a:'wipe',k:'members',r:S.me||'',x:''});
+      persist();closeSheet();renderView();toast('Базу очищено. Копія скачана')})();return false}})}
 function settingsForm(){const r=R();
   openSheet('Налаштування',`
   <div class="sec-t" style="margin-top:0">Анімації</div>
@@ -1327,6 +1355,7 @@ function settingsForm(){const r=R();
   <div class="sec-t">Дані</div>
   <p class="hint" style="margin:0 0 8px">${D.bk&&D.bk.t?`Остання копія: ${agoTxt(D.bk.t)}${D.bk.by&&nickOf(D.bk.by)?' ('+esc(nickOf(D.bk.by))+')':''}.`:'Резервної копії ще не було.'} Копія не зашифрована — зберігай файл у себе і нікому не пересилай. Якщо забудете пароль, тільки вона поверне дані.</p>
   <div class="btns" style="margin-top:0"><button type="button" class="btn ghost" data-act="csv">${ic('dl',14)} Продажі в Excel (CSV)</button><button type="button" class="btn ghost" data-act="backup">${ic('dl',14)} Резервна копія</button><label class="btn ghost" style="cursor:pointer">${ic('ul',14)} Відновити<input type="file" accept=".json,application/json" id="restore" hidden></label></div>
+  <button type="button" class="btn ghost" data-act="wipe" style="margin-top:8px;color:var(--red)">${ic('trash',14)} Почати з нуля</button>
   ${S.mode==='github'?`<div class="sec-t">Безпека</div>
   <div class="row2"><div class="f"><label>Новий пароль</label><input type="password" name="np" autocomplete="new-password" minlength="10"></div><div class="f"><label>Повтори</label><input type="password" name="np2" autocomplete="new-password"></div></div>
   <p class="hint">Після зміни пароля другу треба буде увійти з новим.</p>
@@ -1414,11 +1443,13 @@ document.addEventListener('click',e=>{
     case 'csv':exportCSV();break;
     case 'backup':download(`mason-crm-backup-${todayISO()}.json`,JSON.stringify(D,null,1),'application/json');D.bk={t:Date.now(),by:S.me||'',u:Date.now()};persist();if(S.tab==='home')renderView(true);toast('Копію збережено — тримай файл у себе');break;
     case 'logout':LS.del('mcrm_sess');location.reload();break;
+    case 'wipe':wipeSheet();break;
+    case 'rp-change':rpSheet(true);break;
     case 'clear-demo':D=emptyData();persist();closeSheet();renderView();toast('Чистий аркуш');break;
     case 'reset-demo':D=demoData();persist();closeSheet();renderView();toast('Демо-дані повернуто');break;
   }
 });
-document.addEventListener('change',e=>{if(e.target.id==='restore'){const f=e.target.files[0];if(!f)return;f.text().then(t=>{const d=parse(t);if(!d||!Array.isArray(d.sales)){toast('Це не резервна копія');return}D=normalize(d);D.u=Date.now();persist();closeSheet();renderView();toast('Відновлено з копії')})}});
+document.addEventListener('change',e=>{if(e.target.id==='restore'){const f=e.target.files[0];if(!f)return;f.text().then(t=>{const d=parse(t);if(!d||!Array.isArray(d.sales)){toast('Це не резервна копія');return}const now=Date.now();D=normalize(d);for(const k of WIPE_K)D[k].forEach(r=>{r.u=now;delete D.deleted[r.id]});D.wipe={t:0,u:now};D.u=now;persist();closeSheet();renderView();toast('Відновлено з копії')})}});
 document.addEventListener('segchange',e=>{if(e.detail.name==='perfSel'){LS.set('mcrm_perf',e.detail.value);perfMode();toast(S.lite?'Легкий режим увімкнено':'Повні анімації')}});
 document.addEventListener('segchange',e=>{if(e.detail.name==='themeSel'){applyTheme(e.detail.value);moveInd($('#tseg'),$(`#tseg [data-theme-set="${e.detail.value}"]`))}});
 document.addEventListener('toggle',e=>{const d=e.target;if(!(d.matches&&d.matches('details.more'))||!d.open)return;$$('.seg',d).forEach(placeThumb);if(!RM)$('.more-b',d).animate([{opacity:0,transform:'translateY(-6px)'},{opacity:1,transform:'none'}],{duration:320,easing:'cubic-bezier(.16,1,.3,1)'})},true);
@@ -1787,9 +1818,9 @@ function diffRec(list,a,b){const out=[];for(const[k,l,f]of LOGF[list]||[]){if(k=
 function recTitle(list,r){if(list==='sales'){const p=prodById(r.productId);return[r.client,p?p.name:r.item].filter(Boolean).join(' — ')+(num(r.price)?', '+money(saleSum(r)):'')}
   if(list==='products')return r.name;if(list==='purchases')return r.title;if(list==='expenses')return `${r.title} · ${money(num(r.amount))}`;if(list==='members')return r.nick;if(list==='transfers')return `${nickOf(r.from)} → ${nickOf(r.to)} · ${money(num(r.amount))}`;return ''}
 function logAct(a,k,r,c){if(!D)return;D.log.push({id:'l'+uid(),t:Date.now(),by:S.me||'',a,k,r:r.id,x:cut40(recTitle(k,r)),...(c&&c.length?{c}:{})});if(D.log.length>LOG_MAX)D.log=D.log.slice(-LOG_MAX)}
-const VERB={assign:'призначив старі записи на',add:'додав',edit:'змінив',del:'видалив',stock:'поставив на склад',join:'приєднався',rename:'змінив нік',tgpub:'опублікував у Telegram',tgdel:'прибрав з Telegram'};
+const VERB={assign:'призначив старі записи на',add:'додав',edit:'змінив',del:'видалив',stock:'поставив на склад',join:'приєднався',rename:'змінив нік',tgpub:'опублікував у Telegram',tgdel:'прибрав з Telegram',wipe:'очистив базу'};
 const KACC={transfers:'переказ',sales:'продаж',products:'товар',purchases:'закупівлю',expenses:'витрату',members:''};
-const LIC={assign:'user',add:'plus',edit:'pen',del:'trash',stock:'box',join:'user',rename:'pen',tgpub:'send',tgdel:'send'};
+const LIC={assign:'user',add:'plus',edit:'pen',del:'trash',stock:'box',join:'user',rename:'pen',tgpub:'send',tgdel:'send',wipe:'trash'};
 function tStamp(t){const d=new Date(t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
 function logItem(e,compact){const m=memberBy(e.by);const exists=e.a!=='del'&&e.k!=='members'&&(D[e.k]||[]).some(x=>x.id===e.r);
   const what=e.k==='members'?(e.a==='join'?'':''):KACC[e.k]||'';
