@@ -298,6 +298,17 @@ html.lite .pix.go span{animation:none;opacity:1}
 .tgbox .btns{margin-top:10px}
 .szpick{margin:-4px 0 12px}
 .waitt{color:var(--amber);font-weight:700}
+.itm{padding:12px 12px 4px;border-radius:16px;background:var(--soft);margin-bottom:10px;border:1px solid var(--line)}
+.itm-h{display:grid;grid-template-columns:minmax(0,1fr) 92px 28px;gap:8px;align-items:center;margin-bottom:10px}
+.itm-h input{padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:16px;width:100%;outline:none;color:var(--ink);font-weight:700}
+.itm-h input:focus,.itm .sz-s:focus{border-color:var(--blue)}
+.itm .sz-s,.itm .step{background:var(--card)}
+.it-t{font-size:11px;font-weight:800;color:var(--blue);margin:-4px 0 6px;min-height:14px}
+.it-q{margin:0 0 8px}
+.prc{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.prc b{display:block}
+.prc input{padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--soft);font-size:16px;width:100%;outline:none;font-weight:800;text-align:right;color:var(--ink)}
+.prc input:focus{border-color:var(--blue);box-shadow:0 0 0 4px var(--blueSoft)}
 .sharebox{padding:12px 12px 2px;border-radius:16px;border:1px dashed var(--line);margin:-4px 0 12px}
 .debt{display:flex;align-items:center;gap:12px;justify-content:center;padding:8px 0 4px}
 .debt .av{width:52px;height:52px;font-size:17px;box-shadow:0 8px 20px -8px rgba(0,0,0,.35)}
@@ -1153,6 +1164,9 @@ function buyForm(id,pre){const p=id?D.purchases.find(x=>x.id===id):Object.assign
   `${metaLine(id&&p)}${id&&p.track?`<div class="quick"><a href="${trackLink(p.track)}" target="_blank" rel="noopener">${ic('ext',14)} Відстежити трек</a></div>`:''}
   ${field('Що замовили','title',p.title,'text','placeholder="Худі + футболки, партія 3"')}
   <div class="row2">${field('Дата замовлення','date',p.date,'date')}${field('Кількість, шт','qty',p.qty,'number')}</div>
+  <div class="blk"><span class="fl">Що в посилці <span class="muted" style="font-weight:500">— після «Отримано» саме зʼявиться на складі</span></span>
+    <div id="its">${(p.items||[]).map(itemHTML).join('')}</div>
+    <button type="button" class="btn ghost stockbtn" id="addIt">${ic('plus',13)} Товар у посилці</button>${p.stocked?'<p class="hint" style="margin:8px 0 0">✓ Цю посилку вже додано на склад — зміни тут склад не міняють.</p>':''}</div>
   <div class="row3">${field('Сума товару, ¥','sumCny',p.sumCny,'number')}${field('Вага, кг','weight',p.weight,'number')}${field('Тариф, $/кг','tariffUsd',p.tariffUsd,'number')}</div>
   <div class="row3">${field('Курс ₴ за ¥','rateCny',p.rateCny||R().cny,'number')}${field('Курс ₴ за $','rateUsd',p.rateUsd||R().usd,'number')}${field('ПДВ, %','vatPct',p.vatPct,'number','placeholder="0"')}</div>
   ${field('Інше, ₴','extra',p.extra,'number','placeholder="мито, комісія посередника"')}
@@ -1162,10 +1176,26 @@ function buyForm(id,pre){const p=id?D.purchases.find(x=>x.id===id):Object.assign
   <div class="f"><label>Статус</label>${seg('status',Object.entries(BUY_ST).map(([k,[l,c]])=>[k,l,c]),p.status||'ordered',true)}</div>
   <div id="recF" style="${p.status==='arrived'?'':'display:none'}">${field('Дата отримання','received',p.received||todayISO(),'date')}</div>
   ${field('Постачальник / посилання','link',p.link,'text','placeholder="1688 / Taobao / Poizon"')}`,
-  {onSave:d=>{if(!d.title){toast('Напиши, що замовили');return false}if(!checkShares(d,buyTotal(d)))return false;if(d.status!=='arrived')d.received='';const rec=upsert('purchases',id,d);done(id?'Збережено':'Закупівлю додано');if(d.status==='arrived'&&!rec.stocked)setTimeout(()=>toast('Не забудь «На склад»'),2300)},
+  {onSave:d=>{d.items=readItems($('#sheet'));if(!d.title&&d.items.length)d.title=d.items.map(i=>i.name).filter(Boolean).join(', ').slice(0,60);if(!d.title){toast('Напиши, що замовили');return false}
+     if(d.items.some(i=>!i.name)){toast('Вкажи назву кожного товару в посилці');return false}
+     if(!checkShares(d,buyTotal(d)))return false;if(d.status!=='arrived')d.received='';const rec=upsert('purchases',id,d);done(id?'Збережено':'Закупівлю додано');
+     if(d.status==='arrived'&&!rec.stocked){if(rec.items&&rec.items.length)setTimeout(()=>autoStock(rec.id),420);else setTimeout(()=>toast('Не забудь «На склад»'),2300)}},
    hist:id,onDelete:id?()=>delRec('purchases',id,'Закупівлю видалено'):null,
    onMount:sh=>{const f=$('#sform');const up=()=>{const x={sumCny:f.sumCny.value,weight:f.weight.value,tariffUsd:f.tariffUsd.value,rateCny:f.rateCny.value,rateUsd:f.rateUsd.value,extra:f.extra.value,vatPct:f.vatPct.value};$('#btot',sh).textContent=money(buyTotal(x));const dl=buyDelivery(x),vt=buyVat(x);$('#bdel',sh).textContent=[dl?'доставка '+money(dl):'',vt?'ПДВ '+money(vt):'',num(f.qty.value)&&buyTotal(x)?money(buyTotal(x)/num(f.qty.value))+'/шт':''].filter(Boolean).join(' · ');shareUp&&shareUp()};const shareUp=wireShares(sh,()=>buyTotal({sumCny:f.sumCny.value,weight:f.weight.value,tariffUsd:f.tariffUsd.value,rateCny:f.rateCny.value,rateUsd:f.rateUsd.value,extra:f.extra.value,vatPct:f.vatPct.value}));
-     $$('input',f).forEach(i=>i.addEventListener('input',up));up();sh.addEventListener('segchange',e=>{if(e.detail.name==='status')$('#recF',sh).style.display=e.detail.value==='arrived'?'':'none'})}})}
+     $$('input',f).forEach(i=>i.addEventListener('input',up));up();sh.addEventListener('segchange',e=>{if(e.detail.name==='status')$('#recF',sh).style.display=e.detail.value==='arrived'?'':'none'});
+     const its=$('#its',sh);let manualSum=!!(num(p.sumCny)&&!(p.items||[]).length);f.sumCny.addEventListener('input',()=>manualSum=true);
+     const sync=()=>{const items=readItems(sh);if(items.length){const q=items.reduce((a,i)=>a+itQty(i),0);f.qty.value=q||'';
+         if(!manualSum&&items.every(i=>num(i.cny)))f.sumCny.value=+items.reduce((a,i)=>a+num(i.cny)*itQty(i),0).toFixed(2)}
+       $$('.itm',its).forEach(el=>{const have=new Set($$('.sz-s',el).map(x=>normS(x.value)));$$('.it-q [data-q]',el).forEach(b=>b.classList.toggle('has',!!b.dataset.q&&have.has(b.dataset.q)));const n=$$('.sz-q',el).reduce((a,x)=>a+num(x.value),0);$('.it-t',el).textContent=n?n+' шт':''});up()};
+     its.addEventListener('input',sync);
+     its.addEventListener('click',e=>{const t=e.target;const itm=t.closest('.itm');if(!itm)return;
+       const st=t.closest('[data-st]');if(st){const i=$('.sz-q',st.parentElement);i.value=Math.max(0,num(i.value)+(+st.dataset.st));haptic();sync();return}
+       if(t.closest('.it-x')){itm.style.overflow='hidden';const fin=()=>{itm.remove();sync()};if(RM)fin();else itm.animate([{opacity:1,height:itm.offsetHeight+'px'},{opacity:0,height:'0px',marginBottom:'0px',paddingTop:'0px',paddingBottom:'0px'}],{duration:260,easing:'ease-in'}).onfinish=fin;return}
+       const x=t.closest('.sz-x');if(x){const r=x.closest('.szr');if($$('.szr',itm).length>1)r.remove();else{$('.sz-s',r).value='';$('.sz-q',r).value=0}sync();return}
+       const qb=t.closest('[data-q]');if(qb){haptic();const z=qb.dataset.q,box=$('.it-sz',itm);const ex=$$('.szr',box).find(r=>z&&normS($('.sz-s',r).value)===z);if(ex){const i=$('.sz-q',ex);i.value=num(i.value)+1;sync();return}
+         const empty=$$('.szr',box).find(r=>!$('.sz-s',r).value.trim());if(empty){$('.sz-s',empty).value=z;if(!num($('.sz-q',empty).value))$('.sz-q',empty).value=1;if(!z)$('.sz-s',empty).focus()}else{box.insertAdjacentHTML('beforeend',szRowHTML({s:z,q:1}));if(!z)$('.szr:last-child .sz-s',box).focus()}sync()}});
+     $('#addIt',sh).onclick=()=>{its.insertAdjacentHTML('beforeend',itemHTML({name:'',cny:'',sizes:[{s:'',q:1}]}));const n=$('.itm:last-child',its);if(!RM)n.animate([{opacity:0,transform:'translateY(-8px)'},{opacity:1,transform:'none'}],{duration:320,easing:'cubic-bezier(.16,1,.3,1)'});$('.it-n',n).focus();haptic();sync()};
+     sync()}})}
 
 function expForm(id){const e=id?D.expenses.find(x=>x.id===id):{date:todayISO(),payer:S.me};if(!e)return;
   openSheet(id?'Витрата':'Нова витрата',`${metaLine(id&&e)}${field('Стаття','title',e.title,'text','placeholder="Пакети, реклама…" list="expl"')}<datalist id="expl">${['Пакування (пакети, бирки)','Реклама Instagram/TikTok/TG',"Сім-карта і зв'язок",'Зразки з Китаю','Фотосесія','Нова пошта'].map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
@@ -1174,7 +1204,7 @@ function expForm(id){const e=id?D.expenses.find(x=>x.id===id):{date:todayISO(),p
   <div class="f"><label>Коментар</label><textarea name="note">${esc(e.note||'')}</textarea></div>`,
   {hist:id,onMount:sh=>{const f=$('#sform');const u=wireShares(sh,()=>num(f.amount.value),v=>{f.amount.value=v});if(u)f.amount.addEventListener('input',()=>u(true))},onSave:d=>{if(!d.title||!num(d.amount)){toast('Вкажи статтю і суму');return false}d.amount=num(d.amount);if(!checkShares(d,d.amount))return false;upsert('expenses',id,d);done(id?'Збережено':'Витрату додано')},onDelete:id?()=>delRec('expenses',id,'Витрату видалено'):null})}
 
-function toStock(id){const p=D.purchases.find(x=>x.id===id);if(!p)return;const q=num(p.qty)||1;p.stocked=true;p.u=Date.now();logAct('stock','purchases',p);persist();renderView(true);
+function toStock(id){const p=D.purchases.find(x=>x.id===id);if(!p)return;if((p.items||[]).length){autoStock(id);return}const q=num(p.qty)||1;p.stocked=true;p.u=Date.now();logAct('stock','purchases',p);persist();renderView(true);
   prodForm(null,{name:p.title,sizes:[{s:'',q}],cost:buyTotal(p)/q,purchaseId:p.id});toast('Перевір назву, розмір і ціну')}
 
 /* settings */
@@ -1507,7 +1537,7 @@ function calcSheet(){const r=R();const last=[...D.purchases].sort((a,b)=>(b.date
   <div class="calc"><span class="muted">З твоєю ціною</span><b id="r_own">—</b></div>
   ${field('Назва (для закупівлі)','c_n',st.n,'text','placeholder="Худі чорне oversize"')}`,
   {saveLabel:'Створити закупівлю',
-   onSave:d=>{const q=Math.max(1,num(d.c_q)||1);closeSheet();setTimeout(()=>buyForm(null,{title:d.c_n||'',qty:q,sumCny:+(num(d.c_cny)*q).toFixed(2),weight:+(num(d.c_w)*q).toFixed(2),tariffUsd:num(d.c_t)||17.6,rateCny:num(d.c_rc),rateUsd:num(d.c_ru),vatPct:d.c_v||'',extra:num(d.c_x)?Math.round(num(d.c_x)*q):''}),380);return false},
+   onSave:d=>{const q=Math.max(1,num(d.c_q)||1);closeSheet();setTimeout(()=>buyForm(null,{items:d.c_n?[{id:'i'+uid(),name:d.c_n,cny:d.c_cny,sizes:[{s:'',q}]}]:[],title:d.c_n||'',qty:q,sumCny:+(num(d.c_cny)*q).toFixed(2),weight:+(num(d.c_w)*q).toFixed(2),tariffUsd:num(d.c_t)||17.6,rateCny:num(d.c_rc),rateUsd:num(d.c_ru),vatPct:d.c_v||'',extra:num(d.c_x)?Math.round(num(d.c_x)*q):''}),380);return false},
    onMount:sh=>{const f=$('#sform');const set=(id,t)=>{const el=$('#'+id,sh);if(el.textContent!==t){el.textContent=t;if(!RM){el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump')}}};
      const up=()=>{const cny=num(f.c_cny.value),w=num(f.c_w.value),q=Math.max(1,num(f.c_q.value)||1),t=num(f.c_t.value),x=num(f.c_x.value),rc=num(f.c_rc.value),ru=num(f.c_ru.value),m=+$('#c_m',sh).value;
        Object.assign(st,{cny:f.c_cny.value,w:f.c_w.value,q:f.c_q.value,t:f.c_t.value,x:f.c_x.value,p:f.c_p.value,n:f.c_n.value,m});
@@ -1526,13 +1556,38 @@ function appBlock(){const sa=matchMedia('(display-mode: standalone)').matches||n
 if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 addEventListener('online',async()=>{if(S.mode!=='github'||!S.offline||!S.key)return;try{const remote=await pullData();D=merge(D,remote);S.offline=false;const b=$('.demo-banner.off');if(b)b.remove();renderView(true);dirty=true;flush();toast('Знову онлайн')}catch(e){}});
 
+/* ============ purchase items -> stock ============ */
+const itQty=i=>(i.sizes||[]).reduce((a,z)=>a+num(z.q),0);
+function itemHTML(it){return `<div class="itm" data-iid="${esc(it.id||'i'+uid())}"><div class="itm-h"><input class="it-n" placeholder="Назва, напр. Худі чорне" value="${esc(it.name||'')}" maxlength="60"><input class="it-c" type="number" inputmode="decimal" step="any" placeholder="¥ / шт" value="${esc(it.cny??'')}"><button type="button" class="sz-x it-x" aria-label="Прибрати товар">${ic('trash',14)}</button></div>
+  <div class="it-sz">${(it.sizes&&it.sizes.length?it.sizes:[{s:'',q:1}]).map(z=>szRowHTML(z)).join('')}</div><div class="it-t"></div>
+  <div class="szq it-q">${SZ_QUICK.map(z=>`<button type="button" data-q="${z}">${z}</button>`).join('')}<button type="button" data-q="">+ свій</button></div></div>`}
+function readItems(root){return $$('#its .itm',root).map(el=>({id:el.dataset.iid,name:$('.it-n',el).value.trim(),cny:$('.it-c',el).value,
+  sizes:$$('.szr',el).map(r=>({s:$('.sz-s',r).value.trim().toUpperCase(),q:Math.max(0,Math.round(num($('.sz-q',r).value)))})).filter(z=>z.s||z.q>0)})).filter(i=>i.name||itQty(i)>0)}
+function stockFromPurchase(pid){const p=D.purchases.find(x=>x.id===pid);if(!p||p.stocked)return null;const items=(p.items||[]).filter(i=>i.name&&itQty(i)>0);if(!items.length)return null;
+  const total=buyTotal(p),qs=items.map(itQty),val=items.map((i,k)=>num(i.cny)*qs[k]);const base=val.every(v=>v>0)?val:qs;const sumB=base.reduce((a,v)=>a+v,0)||1;const ids=[];
+  items.forEach((it,k)=>{const qty=qs[k],unit=total*base[k]/sumB/qty;const ex=D.products.find(pr=>normS(pr.name)===normS(it.name));
+    if(ex){const oldQ=pQty(ex);const sizes=sizesOf(ex).map(x=>({s:x.s,q:num(x.q)}));
+      it.sizes.forEach(z=>{const f=sizes.find(x=>normS(x.s)===normS(z.s));if(f)f.q+=num(z.q);else if(sizes.length===1&&!sizes[0].s&&!z.s)sizes[0].q+=num(z.q);else sizes.push({s:z.s,q:num(z.q)})});
+      upsert('products',ex.id,{sizes:sizes.filter(x=>x.s||x.q>0),cost:Math.round((oldQ*num(ex.cost)+qty*unit)/Math.max(1,oldQ+qty))});ids.push(ex.id)}
+    else{const rec=upsert('products',null,{name:it.name,sizes:it.sizes.map(z=>({s:z.s,q:num(z.q)})),cost:Math.round(unit),price:'',note:'',photos:[],purchaseId:p.id});ids.push(rec.id)}});
+  p.stocked=true;p.u=Date.now();logAct('stock','purchases',p);persist();return{ids,units:qs.reduce((a,v)=>a+v,0)}}
+function autoStock(pid){const r=stockFromPurchase(pid);if(!r)return;renderView(true);scheduleTg();
+  toast(`На склад: ${r.ids.length} ${plur(r.ids.length,'товар','товари','товарів')} · ${r.units} шт`);
+  const noPrice=r.ids.filter(id=>{const p=prodById(id);return p&&!num(p.price)});if(noPrice.length)setTimeout(()=>priceSheet(r.ids),650)}
+function priceSheet(ids){const ps=ids.map(prodById).filter(Boolean);if(!ps.length)return;
+  openSheet('Ціни продажу',`<p class="hint" style="margin:-6px 0 6px">Товар уже на складі. Постав ціни зараз або пізніше — у картці товару.</p>
+  ${ps.map(p=>`<div class="prc"><div style="min-width:0"><b>${esc(p.name)}</b><small>${sizeChips(p)||pQty(p)+' шт'}</small><small>собівартість ${money(num(p.cost))}</small></div><input type="number" inputmode="decimal" data-price="${p.id}" value="${num(p.price)||''}" placeholder="${niceUp(num(p.cost)*2)}"></div>`).join('')}
+  <div class="btns" style="margin-top:6px"><button type="button" class="btn ghost stockbtn" id="sugAll">Підставити ×2 від собівартості</button></div>`,
+  {saveLabel:'Зберегти ціни',onSave:()=>{let n=0;$$('#sheet [data-price]').forEach(i=>{if(num(i.value)){upsert('products',i.dataset.price,{price:num(i.value)});n++}});done(n?'Ціни збережено':'Добре, ціни — пізніше');if(S.tab!=='stock')setTimeout(()=>go('stock'),300)},
+   onMount:sh=>{$('#sugAll',sh).onclick=()=>{$$('[data-price]',sh).forEach(i=>{if(!i.value){i.value=i.placeholder;if(!RM)i.animate([{background:'var(--blueSoft)'},{background:'var(--soft)'}],{duration:700})}});haptic()}}})}
+
 /* ============ activity log ============ */
 const LOG_MAX=800;
 const LOGF={
  transfers:[['from','хто віддав',v=>nickOf(v)],['to','кому',v=>nickOf(v)],['amount','сума',v=>money(num(v))],['date','дата',fdate],['note','коментар']],
  sales:[['client','клієнт'],['contact','контакт'],['productId','товар',v=>{const p=v&&prodById(v);return p?p.name:''}],['item','товар'],['size','розмір'],['qty','кількість',v=>String(Math.max(1,num(v)||1))],['price','ціна',v=>v===''||v==null?'':money(num(v))],['pay','оплата',v=>PAY[v]||''],['prepaid','передплата',v=>v?'отримано':'не отримано'],['status','статус',v=>(SALE_ST[v]||[''])[0]],['paidAll','оплата',v=>v===undefined?'':v?'отримано':'чекаємо'],['holder','гроші в',v=>nickOf(v)],['ttn','ТТН'],['date','дата',fdate],['note','нотатка']],
  products:[['name','назва'],['sizes','розміри',v=>sizesOf({sizes:v}).map(x=>(x.s||'шт')+': '+num(x.q)).join(', ')],['cost','собівартість',v=>v===''||v==null?'':money(num(v))],['price','ціна',v=>v===''||v==null?'':money(num(v))],['note','нотатка'],['photos','фото',v=>(v||[]).length+' шт']],
- purchases:[['title','назва'],['qty','кількість'],['sumCny','сума ¥'],['weight','вага, кг'],['tariffUsd','тариф $/кг'],['vatPct','ПДВ, %'],['rateCny','курс ¥'],['rateUsd','курс $'],['extra','інше ₴'],['cargo','карго'],['track','трек'],['status','статус',v=>(BUY_ST[v]||[''])[0]],['received','отримано',fdate],['date','дата',fdate],['link','постачальник'],['payer','чиї гроші',v=>v==='split'?'разом':nickOf(v)],['shares','частки',v=>v?Object.entries(v).map(([k,x])=>nickOf(k)+' '+money(num(x))).join(', '):'']],
+ purchases:[['title','назва'],['qty','кількість'],['sumCny','сума ¥'],['weight','вага, кг'],['tariffUsd','тариф $/кг'],['vatPct','ПДВ, %'],['items','у посилці',v=>(v||[]).map(i=>i.name+' ×'+itQty(i)).join('; ')],['rateCny','курс ¥'],['rateUsd','курс $'],['extra','інше ₴'],['cargo','карго'],['track','трек'],['status','статус',v=>(BUY_ST[v]||[''])[0]],['received','отримано',fdate],['date','дата',fdate],['link','постачальник'],['payer','чиї гроші',v=>v==='split'?'разом':nickOf(v)],['shares','частки',v=>v?Object.entries(v).map(([k,x])=>nickOf(k)+' '+money(num(x))).join(', '):'']],
  expenses:[['title','стаття'],['amount','сума',v=>money(num(v))],['date','дата',fdate],['note','коментар'],['payer','чиї гроші',v=>v==='split'?'разом':nickOf(v)],['shares','частки',v=>v?Object.entries(v).map(([k,x])=>nickOf(k)+' '+money(num(x))).join(', '):'']]};
 const cut40=t=>{t=String(t??'');return t.length>40?t.slice(0,39)+'…':t};
 function diffRec(list,a,b){const out=[];for(const[k,l,f]of LOGF[list]||[]){const va=f?f(a[k]):String(a[k]??''),vb=f?f(b[k]):String(b[k]??'');if(String(va)!==String(vb))out.push([l,cut40(va),cut40(vb)])}return out}
