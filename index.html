@@ -44,7 +44,8 @@ small{display:block;font-size:12px;color:var(--mute)}
 
 /* header */
 .topbar{position:sticky;top:0;z-index:30}
-.topbar::before{content:'';position:absolute;inset:0;z-index:-1;background:color-mix(in srgb,var(--bg) 78%,transparent);backdrop-filter:blur(18px) saturate(1.6);-webkit-backdrop-filter:blur(18px) saturate(1.6);border-bottom:1px solid var(--line);opacity:0;transition:opacity .35s}
+.topbar::before{content:'';position:absolute;inset:0;z-index:-1;background:color-mix(in srgb,var(--bg) 82%,transparent);border-bottom:1px solid var(--line);opacity:0;transition:opacity .35s}
+.topbar.scrolled::before{backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 .topbar.scrolled::before{opacity:1}
 header.top{display:flex;align-items:center;gap:14px;max-width:1280px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 20px 18px;transition:padding .35s var(--ease)}
 .topbar.scrolled header.top{padding-top:calc(10px + env(safe-area-inset-top));padding-bottom:10px}
@@ -111,7 +112,20 @@ header.top{display:flex;align-items:center;gap:14px;max-width:1280px;margin:0 au
 .card.lift:active{transform:scale(.985);transition-duration:.15s}
 @media(hover:hover){.card.lift:hover{transform:translateY(-5px);box-shadow:var(--sh2)}}
 @keyframes rise{from{opacity:0;transform:translateY(16px) scale(.985)}}
-.view{will-change:transform,opacity}
+input[type=number]{-moz-appearance:textfield;appearance:textfield}
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;appearance:none;margin:0}
+/* легкий режим для слабких ПК: без розмиття, без безкінечних анімацій, без підсвітки */
+html.lite *,html.lite *::before,html.lite *::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html.lite .topbar::before{background:var(--bg)}
+html.lite .bnav{background:var(--card)!important}
+html.lite .scrim{background:rgba(8,9,13,.6)}
+html.lite .card.lift::after,html.lite .auth::before,html.lite .auth::after{display:none!important}
+html.lite .av .on.pulse,html.lite .lv-r,html.lite .sync.saving i,html.lite .debt .arrow i,html.lite .ptr.spin svg{animation:none!important}
+html.lite .card,html.lite .tbl .tr,html.lite .view{animation:none!important}
+html.lite .card{box-shadow:0 1px 3px rgba(16,18,27,.07);transition:transform .25s ease}
+html.lite[data-theme=dark] .card{box-shadow:none;border:1px solid var(--line)}
+html.lite .card.lift:hover{box-shadow:0 1px 3px rgba(16,18,27,.07)}
+html.lite .pix.go span{animation:none;opacity:1}
 #list{overflow:hidden}
 .c-head{display:flex;align-items:center;gap:10px;font-weight:700;margin-bottom:14px;min-height:30px}
 .c-head .r{margin-left:auto;display:flex;gap:6px;align-items:center}
@@ -284,6 +298,7 @@ header.top{display:flex;align-items:center;gap:14px;max-width:1280px;margin:0 au
 .tgbox .btns{margin-top:10px}
 .szpick{margin:-4px 0 12px}
 .waitt{color:var(--amber);font-weight:700}
+.sharebox{padding:12px 12px 2px;border-radius:16px;border:1px dashed var(--line);margin:-4px 0 12px}
 .debt{display:flex;align-items:center;gap:12px;justify-content:center;padding:8px 0 4px}
 .debt .av{width:52px;height:52px;font-size:17px;box-shadow:0 8px 20px -8px rgba(0,0,0,.35)}
 .debt .arrow{flex:1;max-width:220px;display:flex;flex-direction:column;align-items:center;gap:6px}
@@ -634,7 +649,8 @@ const R=()=>D.rates;
 const prodById=id=>D.products.find(p=>p.id===id);
 const buyDelivery=p=>num(p.weight)*num(p.tariffUsd)*(num(p.rateUsd)||R().usd);
 const buyGoods=p=>num(p.sumCny)*(num(p.rateCny)||R().cny);
-const buyTotal=p=>buyGoods(p)+buyDelivery(p)+num(p.extra);
+const buyVat=p=>(buyGoods(p)+buyDelivery(p))*num(p.vatPct)/100;
+const buyTotal=p=>buyGoods(p)+buyDelivery(p)+buyVat(p)+num(p.extra);
 const qtyOf=s=>Math.max(1,num(s.qty)||1);
 const saleSum=s=>num(s.price)*qtyOf(s);
 function isPaid(s){if(s.paidAll!==undefined)return !!s.paidAll;return s.pay==='full'||s.status==='done'}
@@ -797,7 +813,7 @@ function startApp(){
   <main id="view"></main></div>
   <nav class="bnav" id="bnav">${TABS.map(([k,l,i])=>`<button data-tab="${k}">${ic(i,20)}${l}</button>`).join('')}<i class="ind"></i></nav>
   <button class="fab" data-act="fab" aria-label="Додати">${ic('plus',24)}</button>`;
-  setSync('ok');renderPeople();
+  setSync('ok');renderPeople();probeFps();
   if(!meM())setTimeout(()=>whoSheet(true),400);else beat();
   const h=location.hash.slice(1);go(TABS.some(t=>t[0]===h)?h:'home',true);
   moveInd($('#tseg'),$(`#tseg [data-theme-set="${document.documentElement.dataset.theme}"]`));
@@ -850,7 +866,7 @@ function activate(el,instant){
 let io=null;
 function reveal(cards){
   io&&io.disconnect();
-  if(RM||!('IntersectionObserver' in window)){cards.forEach(c=>activate(c));return}
+  if(RM||S.lite||!('IntersectionObserver' in window)){cards.forEach(c=>activate(c));return}
   let batch=0,bt=null;
   io=new IntersectionObserver(es=>{es.forEach(e=>{if(!e.isIntersecting)return;const c=e.target;io.unobserve(c);const d=batch++*75;clearTimeout(bt);bt=setTimeout(()=>batch=0,80);
     c.style.transitionDelay=d+'ms';c.classList.add('in');setTimeout(()=>activate(c),d+120);
@@ -996,7 +1012,7 @@ function vStock(){const s=stats();const inS=D.products.filter(p=>leftOf(p)>0).le
 /* purchases */
 const buysHeader=()=>`<div class="tr th"><div>Що замовили</div><div>Разом</div><div>Карго · трек</div><div>Статус</div><div>Отримано</div></div>`;
 function buyRow(p,i){return `<div class="tr" data-act="edit-buy" data-id="${p.id}" style="animation-delay:${Math.min(i||0,12)*35}ms">
-  <div class="c-what"><b>${esc(p.title||'Без назви')}</b><small>${fdate(p.date)} · ${num(p.qty)||'?'} шт${byChip(p.by)}</small></div>
+  <div class="c-what"><b>${esc(p.title||'Без назви')}</b><small>${fdate(p.date)} · ${num(p.qty)||'?'} шт${payerTxt(p)?' · 💳 '+esc(payerTxt(p)):''}${byChip(p.by)}</small></div>
   <div class="c-sum"><b>${money(buyTotal(p))}</b><small>${num(p.sumCny)?num(p.sumCny).toLocaleString('uk-UA')+' ¥':''}${num(p.weight)?' · '+num(p.weight)+' кг':''}</small></div>
   <div class="c-track"><small>${esc(p.cargo||'карго не вказано')}</small>${p.track?`<a class="ttn" href="${trackLink(p.track)}" target="_blank" rel="noopener">${ic('ext',13)}${esc(p.track)}</a>`:'<span class="muted" style="font-size:12px">трек ще немає</span>'}</div>
   <div class="c-st">${pill(BUY_ST[p.status]||BUY_ST.ordered)}</div>
@@ -1009,7 +1025,7 @@ function vBuys(){const c=k=>D.purchases.filter(x=>x.status===k).length;const inv
   <div class="card" ${delay(4)}><div class="lc-head"><b>Замовлення</b>${chips('buys',[['all','Усі',D.purchases.length],['ordered','Замовлено',c('ordered')],['transit','В дорозі',c('transit')],['arrived','Отримано',c('arrived')]])}</div><div id="list">${listBuys()}</div></div>`}
 
 /* expenses */
-function expRow(e,i){return `<div class="tr" data-act="edit-exp" data-id="${e.id}" style="animation-delay:${Math.min(i||0,12)*35}ms"><div class="c-t"><b>${esc(e.title||'Без назви')}</b><small>${esc(e.note||'')||'&nbsp;'}</small></div><div class="c-s"><b>${money(num(e.amount))}</b></div><div class="c-d">${fdate(e.date)}${byChip(e.by)}</div></div>`}
+function expRow(e,i){return `<div class="tr" data-act="edit-exp" data-id="${e.id}" style="animation-delay:${Math.min(i||0,12)*35}ms"><div class="c-t"><b>${esc(e.title||'Без назви')}</b><small>${esc([e.note,payerTxt(e)?'💳 '+payerTxt(e):''].filter(Boolean).join(' · '))||'&nbsp;'}</small></div><div class="c-s"><b>${money(num(e.amount))}</b></div><div class="c-d">${fdate(e.date)}${byChip(e.by)}</div></div>`}
 function listExps(){const q=S.q.exps||'';const l=[...D.expenses].filter(e=>match(q,e.title,e.note)).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
   return l.length?`<div class="tbl exps"><div class="tr th"><div>Стаття</div><div>Сума</div><div>Дата</div></div>${l.map(expRow).join('')}</div>`:emptyBox(D.expenses.length?'Нічого не знайдено':'Витрат ще немає',D.expenses.length?'':'Пакети, реклама, звʼязок — усе, що не товар',D.expenses.length?'':'add-exp','Додати витрату')}
 function vExps(){const s=stats();const biggest=[...D.expenses].sort((a,b)=>num(b.amount)-num(a.amount))[0];
@@ -1132,30 +1148,31 @@ function prodForm(id,prefill){const p=id?prodById(id):Object.assign({sizes:[{s:'
          p.tg=pp.tg;$('#tgb',sh).innerHTML=tgBlock();renderView(true)}catch(err){toast('Telegram: '+tgErr(err));b.disabled=false;b.textContent=t0}});
    }})}
 
-function buyForm(id,pre){const p=id?D.purchases.find(x=>x.id===id):Object.assign({date:todayISO(),status:'ordered',tariffUsd:17.6,rateCny:R().cny,rateUsd:R().usd,payer:S.me},pre||{});if(!p)return;
+function buyForm(id,pre){const p=id?D.purchases.find(x=>x.id===id):Object.assign({date:todayISO(),status:'ordered',tariffUsd:17.6,rateCny:R().cny,rateUsd:R().usd,payer:S.me,vatPct:(lastBuy()||{}).vatPct||''},pre||{});if(!p)return;
   openSheet(id?'Закупівля':'Нова закупівля',
   `${metaLine(id&&p)}${id&&p.track?`<div class="quick"><a href="${trackLink(p.track)}" target="_blank" rel="noopener">${ic('ext',14)} Відстежити трек</a></div>`:''}
   ${field('Що замовили','title',p.title,'text','placeholder="Худі + футболки, партія 3"')}
   <div class="row2">${field('Дата замовлення','date',p.date,'date')}${field('Кількість, шт','qty',p.qty,'number')}</div>
   <div class="row3">${field('Сума товару, ¥','sumCny',p.sumCny,'number')}${field('Вага, кг','weight',p.weight,'number')}${field('Тариф, $/кг','tariffUsd',p.tariffUsd,'number')}</div>
-  <div class="row3">${field('Курс ₴ за ¥','rateCny',p.rateCny||R().cny,'number')}${field('Курс ₴ за $','rateUsd',p.rateUsd||R().usd,'number')}${field('Інше, ₴','extra',p.extra,'number','placeholder="мито, ПДВ"')}</div>
+  <div class="row3">${field('Курс ₴ за ¥','rateCny',p.rateCny||R().cny,'number')}${field('Курс ₴ за $','rateUsd',p.rateUsd||R().usd,'number')}${field('ПДВ, %','vatPct',p.vatPct,'number','placeholder="0"')}</div>
+  ${field('Інше, ₴','extra',p.extra,'number','placeholder="мито, комісія посередника"')}
   <div class="calc"><span class="muted">Разом <small id="bdel"></small></span><b id="btot">—</b></div>
-  ${memberSeg('payer','Хто платив',p.payer)}
+  ${memberSeg('payer','За чиї гроші',p.payer,true)}${shareBox(p)}
   <div class="row2">${field('Посередник / карго','cargo',p.cargo,'text','placeholder="Cargo UA"')}${field('Трек-номер','track',p.track,'text','spellcheck="false"')}</div>
   <div class="f"><label>Статус</label>${seg('status',Object.entries(BUY_ST).map(([k,[l,c]])=>[k,l,c]),p.status||'ordered',true)}</div>
   <div id="recF" style="${p.status==='arrived'?'':'display:none'}">${field('Дата отримання','received',p.received||todayISO(),'date')}</div>
   ${field('Постачальник / посилання','link',p.link,'text','placeholder="1688 / Taobao / Poizon"')}`,
-  {onSave:d=>{if(!d.title){toast('Напиши, що замовили');return false}if(d.status!=='arrived')d.received='';const rec=upsert('purchases',id,d);done(id?'Збережено':'Закупівлю додано');if(d.status==='arrived'&&!rec.stocked)setTimeout(()=>toast('Не забудь «На склад»'),2300)},
+  {onSave:d=>{if(!d.title){toast('Напиши, що замовили');return false}if(!checkShares(d,buyTotal(d)))return false;if(d.status!=='arrived')d.received='';const rec=upsert('purchases',id,d);done(id?'Збережено':'Закупівлю додано');if(d.status==='arrived'&&!rec.stocked)setTimeout(()=>toast('Не забудь «На склад»'),2300)},
    hist:id,onDelete:id?()=>delRec('purchases',id,'Закупівлю видалено'):null,
-   onMount:sh=>{const f=$('#sform');const up=()=>{const x={sumCny:f.sumCny.value,weight:f.weight.value,tariffUsd:f.tariffUsd.value,rateCny:f.rateCny.value,rateUsd:f.rateUsd.value,extra:f.extra.value};$('#btot',sh).textContent=money(buyTotal(x));const dl=buyDelivery(x);$('#bdel',sh).textContent=dl?'доставка '+money(dl)+(num(f.qty.value)?' · '+money(buyTotal(x)/num(f.qty.value))+'/шт':''):''};
+   onMount:sh=>{const f=$('#sform');const up=()=>{const x={sumCny:f.sumCny.value,weight:f.weight.value,tariffUsd:f.tariffUsd.value,rateCny:f.rateCny.value,rateUsd:f.rateUsd.value,extra:f.extra.value,vatPct:f.vatPct.value};$('#btot',sh).textContent=money(buyTotal(x));const dl=buyDelivery(x),vt=buyVat(x);$('#bdel',sh).textContent=[dl?'доставка '+money(dl):'',vt?'ПДВ '+money(vt):'',num(f.qty.value)&&buyTotal(x)?money(buyTotal(x)/num(f.qty.value))+'/шт':''].filter(Boolean).join(' · ');shareUp&&shareUp()};const shareUp=wireShares(sh,()=>buyTotal({sumCny:f.sumCny.value,weight:f.weight.value,tariffUsd:f.tariffUsd.value,rateCny:f.rateCny.value,rateUsd:f.rateUsd.value,extra:f.extra.value,vatPct:f.vatPct.value}));
      $$('input',f).forEach(i=>i.addEventListener('input',up));up();sh.addEventListener('segchange',e=>{if(e.detail.name==='status')$('#recF',sh).style.display=e.detail.value==='arrived'?'':'none'})}})}
 
 function expForm(id){const e=id?D.expenses.find(x=>x.id===id):{date:todayISO(),payer:S.me};if(!e)return;
   openSheet(id?'Витрата':'Нова витрата',`${metaLine(id&&e)}${field('Стаття','title',e.title,'text','placeholder="Пакети, реклама…" list="expl"')}<datalist id="expl">${['Пакування (пакети, бирки)','Реклама Instagram/TikTok/TG',"Сім-карта і зв'язок",'Зразки з Китаю','Фотосесія','Нова пошта'].map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
   <div class="row2">${field('Сума, ₴','amount',e.amount,'number')}${field('Дата','date',e.date,'date')}</div>
-  ${memberSeg('payer','Хто платив',e.payer)}
+  ${memberSeg('payer','За чиї гроші',e.payer,true)}${shareBox(e)}
   <div class="f"><label>Коментар</label><textarea name="note">${esc(e.note||'')}</textarea></div>`,
-  {hist:id,onSave:d=>{if(!d.title||!num(d.amount)){toast('Вкажи статтю і суму');return false}d.amount=num(d.amount);upsert('expenses',id,d);done(id?'Збережено':'Витрату додано')},onDelete:id?()=>delRec('expenses',id,'Витрату видалено'):null})}
+  {hist:id,onMount:sh=>{const f=$('#sform');const u=wireShares(sh,()=>num(f.amount.value));if(u)f.amount.addEventListener('input',u)},onSave:d=>{if(!d.title||!num(d.amount)){toast('Вкажи статтю і суму');return false}d.amount=num(d.amount);if(!checkShares(d,d.amount))return false;upsert('expenses',id,d);done(id?'Збережено':'Витрату додано')},onDelete:id?()=>delRec('expenses',id,'Витрату видалено'):null})}
 
 function toStock(id){const p=D.purchases.find(x=>x.id===id);if(!p)return;const q=num(p.qty)||1;p.stocked=true;p.u=Date.now();logAct('stock','purchases',p);persist();renderView(true);
   prodForm(null,{name:p.title,sizes:[{s:'',q}],cost:buyTotal(p)/q,purchaseId:p.id});toast('Перевір назву, розмір і ціну')}
@@ -1165,7 +1182,10 @@ async function updateRates(silent){try{const r=await fetch('https://bank.gov.ua/
   D.rates=Object.assign({},D.rates,{usd:+usd.toFixed(2),cny:+cny.toFixed(2),fetched:Date.now(),u:Date.now()});persist();if(!silent)toast(`Курс НБУ: $ ${D.rates.usd} · ¥ ${D.rates.cny}`);return true}catch(e){if(!silent)toast('Не вдалося взяти курс НБУ');return false}}
 function settingsForm(){const r=R();
   openSheet('Налаштування',`
-  <div class="sec-t" style="margin-top:0">Тема</div>
+  <div class="sec-t" style="margin-top:0">Анімації</div>
+  ${seg('perfSel',[['auto','Авто'],['lite','Легкі'],['full','Повні']],LS.get('mcrm_perf')||'auto',false)}
+  <p class="hint" style="margin:8px 0 0">${S.lite?'Зараз увімкнено легкий режим — сайт швидший на слабких компʼютерах.':'«Легкі» — якщо сайт підлагує: без розмиття та зайвих ефектів.'}</p>
+  <div class="sec-t">Тема</div>
   ${seg('themeSel',[['light','☀︎ Світла'],['dark','☾ Темна']],document.documentElement.dataset.theme,false)}
   <div class="sec-t">Курс валют</div>
   <div class="row2">${field('₴ за 1 ¥','cny',r.cny,'number')}${field('₴ за 1 $','usd',r.usd,'number')}</div>
@@ -1258,6 +1278,7 @@ document.addEventListener('click',e=>{
   }
 });
 document.addEventListener('change',e=>{if(e.target.id==='restore'){const f=e.target.files[0];if(!f)return;f.text().then(t=>{const d=parse(t);if(!d||!Array.isArray(d.sales)){toast('Це не резервна копія');return}D=normalize(d);D.u=Date.now();persist();closeSheet();renderView();toast('Відновлено з копії')})}});
+document.addEventListener('segchange',e=>{if(e.detail.name==='perfSel'){LS.set('mcrm_perf',e.detail.value);perfMode();toast(S.lite?'Легкий режим увімкнено':'Повні анімації')}});
 document.addEventListener('segchange',e=>{if(e.detail.name==='themeSel'){applyTheme(e.detail.value);moveInd($('#tseg'),$(`#tseg [data-theme-set="${e.detail.value}"]`))}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheetCtx!==null&&!sheetCtx.locked&&$('#sheet').classList.contains('open'))closeSheet()});
 /* ============ feel: haptics, gestures, header ============ */
@@ -1363,9 +1384,9 @@ async function tgFind(){const f=$('#sform');const tok=f&&f.tgToken?cleanToken(f.
 document.addEventListener('pointerdown',e=>{if(RM||e.button>0)return;const el=e.target.closest('.btn,.chip,.tbl .tr:not(.th),.bnav button,.nav button,.iconbtn,.people,.store,.fab,.szq button,.pick button,.quick a,.quick button,.tseg button');if(!el||el.disabled)return;
   const r=el.getBoundingClientRect(),d=Math.max(r.width,r.height)*2.2,sp=document.createElement('span');sp.className='rip';sp.style.cssText=`width:${d}px;height:${d}px;left:${e.clientX-r.left-d/2}px;top:${e.clientY-r.top-d/2}px`;
   el.classList.add('rp');el.appendChild(sp);sp.animate([{transform:'scale(0)',opacity:.2},{transform:'scale(1)',opacity:0}],{duration:650,easing:'cubic-bezier(.2,.7,.3,1)'}).onfinish=()=>sp.remove()},{passive:true});
-let spotRaf=0;document.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||spotRaf)return;const c=e.target.closest&&e.target.closest('.card.lift');if(!c)return;
+let spotRaf=0;document.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||spotRaf||S.lite)return;const c=e.target.closest&&e.target.closest('.card.lift');if(!c)return;
   spotRaf=requestAnimationFrame(()=>{spotRaf=0;const r=c.getBoundingClientRect();c.style.setProperty('--mx',(e.clientX-r.left)+'px');c.style.setProperty('--my',(e.clientY-r.top)+'px')})},{passive:true});
-function confetti(x,y,n=28){if(RM)return;const cols=['#2D5BFF','#C6F25B','#0B0B0F','#8B5CF6','#16A34A','#F59E0B','#ffffff'];
+function confetti(x,y,n=28){if(RM)return;if(S.lite)n=Math.min(n,10);const cols=['#2D5BFF','#C6F25B','#0B0B0F','#8B5CF6','#16A34A','#F59E0B','#ffffff'];
   for(let i=0;i<n;i++){const d=document.createElement('i');d.className='cf';const w=5+Math.random()*6,h=w*(.35+Math.random()*.9);d.style.cssText=`left:${x}px;top:${y}px;width:${w}px;height:${h}px;background:${cols[i%cols.length]};box-shadow:0 0 0 .5px rgba(0,0,0,.08)`;document.body.appendChild(d);
     const ang=-Math.PI/2+(Math.random()-.5)*2,v=170+Math.random()*230,dx=Math.cos(ang)*v,dy=Math.sin(ang)*v,rot=(Math.random()-.5)*900;
     d.animate([{transform:'translate(-50%,-50%) rotate(0deg)',opacity:1},{transform:`translate(calc(-50% + ${dx*.75}px),calc(-50% + ${dy*.75}px)) rotate(${rot*.5}deg)`,opacity:1,offset:.5},{transform:`translate(calc(-50% + ${dx}px),calc(-50% + ${dy+300}px)) rotate(${rot}deg)`,opacity:0}],{duration:1200+Math.random()*600,easing:'cubic-bezier(.15,.6,.4,1)'}).onfinish=()=>d.remove()}}
@@ -1399,10 +1420,27 @@ function lowCard(){const low=[];for(const p of D.products)for(const x of sizeRow
 
 /* ============ partners / money / calculator / app ============ */
 const nickOf=id=>{const m=id&&memberBy(id);return m?m.nick:''};
-function memberSeg(name,label,val){if(!D.members.length)return '';return `<div class="f"><label>${label}</label>${seg(name,D.members.map(m=>[m.id,m.nick]),val||'')}</div>`}
+function memberSeg(name,label,val,split){if(!D.members.length)return '';const o=D.members.map(m=>[m.id,m.nick]);if(split&&D.members.length>1)o.push(['split','👥 Разом']);return `<div class="f"><label>${label}</label>${seg(name,o,val||'')}</div>`}
+function shareBox(rec){if(D.members.length<2)return '';const sv=rec.shares||{};
+  return `<div id="shareBox" class="sharebox" style="${rec.payer==='split'?'':'display:none'}"><div class="row2">${D.members.map(m=>`<div class="f"><label>${esc(m.nick)} дав, ₴</label><input type="number" inputmode="decimal" step="any" data-share="${m.id}" value="${sv[m.id]??''}" placeholder="0"></div>`).join('')}</div>
+  <div class="calc" style="margin-top:-2px"><span class="muted" id="shareHint">Розподіли суму між вами</span><button type="button" class="tag" id="shareEq">Порівну</button></div></div>`}
+function wireShares(sh,getTotal){const box=$('#shareBox',sh);if(!box)return null;const ins=$$('[data-share]',box),hint=$('#shareHint',box);
+  const upd=()=>{const tot=Math.round(getTotal());const sum=ins.reduce((a,i)=>a+num(i.value),0),diff=tot-sum;
+    hint.innerHTML=!tot?'Спершу вкажи суму':Math.abs(diff)<1?`<b class="pos">✓ розподілено ${money(tot)}</b>`:diff>0?`бракує <b>${money(diff)}</b> з ${money(tot)}`:`більше на <b class="neg">${money(-diff)}</b>, ніж ${money(tot)}`};
+  const eq=()=>{const tot=Math.round(getTotal());const each=Math.round(tot/ins.length);ins.forEach((x,i)=>{x.value=tot?(i===ins.length-1?tot-each*(ins.length-1):each):'';delete x.dataset.t});upd()};
+  ins.forEach(inp=>inp.addEventListener('input',()=>{inp.dataset.t='1';const free=ins.filter(x=>x!==inp&&!x.dataset.t);if(free.length===1){const tot=Math.round(getTotal());const used=ins.filter(x=>x!==free[0]).reduce((a,x)=>a+num(x.value),0);free[0].value=tot?Math.max(0,tot-used):''}upd()}));
+  $('#shareEq',box).onclick=()=>{eq();haptic()};
+  sh.addEventListener('segchange',e=>{if(e.detail.name!=='payer')return;const on=e.detail.value==='split';box.style.display=on?'':'none';if(on&&!ins.some(x=>num(x.value)))eq();if(on&&!RM)box.animate([{opacity:0,transform:'translateY(-6px)'},{opacity:1,transform:'none'}],{duration:300,easing:'cubic-bezier(.16,1,.3,1)'});upd()});
+  upd();return()=>{if(box.style.display!=='none'&&!ins.some(x=>x.dataset.t))eq();else upd()}}
+function readShares(sh){const o={};$$('[data-share]',sh).forEach(i=>{if(num(i.value))o[i.dataset.share]=num(i.value)});return o}
+function checkShares(d,total){if(d.payer!=='split'){d.shares=null;return true}const sh=readShares($('#sheet'));const sum=Object.values(sh).reduce((a,v)=>a+v,0);const diff=Math.round(total)-sum;
+  if(Math.abs(diff)>=1){toast(diff>0?'Розподіли всю суму: бракує '+money(diff):'Частки більші за суму на '+money(-diff));return false}d.shares=sh;return true}
+const payerTxt=r=>r.payer==='split'?D.members.filter(m=>r.shares&&r.shares[m.id]).map(m=>m.nick).join(' + '):nickOf(r.payer);
+const lastBuy=()=>[...D.purchases].sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.u||0)-(a.u||0))[0];
 function partnerCalc(){const ms=D.members;const acc=new Map(ms.map(m=>[m.id,{m,paid:0,held:0,out:0,in:0}]));let un=0;
-  for(const p of D.purchases){const a=acc.get(p.payer);if(a)a.paid+=buyTotal(p);else un++}
-  for(const e of D.expenses){const a=acc.get(e.payer);if(a)a.paid+=num(e.amount);else un++}
+  const addPaid=(r,total)=>{if(r.payer==='split'&&r.shares){const sum=Object.values(r.shares).reduce((a,v)=>a+num(v),0);let ok=false;if(sum)for(const[k,v]of Object.entries(r.shares)){const a=acc.get(k);if(a){a.paid+=total*num(v)/sum;ok=true}}return ok}const a=acc.get(r.payer);if(a){a.paid+=total;return true}return false};
+  for(const p of D.purchases)if(!addPaid(p,buyTotal(p)))un++;
+  for(const e of D.expenses)if(!addPaid(e,num(e.amount)))un++;
   for(const s of D.sales){const r=received(s);if(!r)continue;const a=acc.get(s.holder);if(a)a.held+=r;else un++}
   for(const t of D.transfers){const f=acc.get(t.from),to=acc.get(t.to);if(f&&to){f.out+=num(t.amount);to.in+=num(t.amount)}}
   const rows=[...acc.values()];const P=rows.reduce((x,r)=>x+r.held-r.paid,0);const custom=D.split&&D.split.mode==='custom';let tot=0;
@@ -1446,8 +1484,8 @@ function trForm(id,pre){const other=(D.members.find(m=>m.id!==S.me)||{}).id;cons
   {hist:id,onSave:d=>{if(!d.from||!d.to||d.from===d.to){toast('Вибери, хто й кому');return false}if(!num(d.amount)){toast('Вкажи суму');return false}d.amount=num(d.amount);upsert('transfers',id,d);done(id?'Збережено':'Переказ записано');setTimeout(partnersSheet,420)},
    onDelete:id?()=>{remove('transfers',id);closeSheet();done('Переказ видалено')}:null})}
 function assignAll(mid){const m=memberBy(mid);if(!m)return;let n=0;const now=Date.now();
-  for(const p of D.purchases)if(!memberBy(p.payer)){p.payer=mid;p.u=now;n++}
-  for(const e of D.expenses)if(!memberBy(e.payer)){e.payer=mid;e.u=now;n++}
+  for(const p of D.purchases)if(!memberBy(p.payer)&&p.payer!=='split'){p.payer=mid;p.u=now;n++}
+  for(const e of D.expenses)if(!memberBy(e.payer)&&e.payer!=='split'){e.payer=mid;e.u=now;n++}
   for(const s of D.sales)if(received(s)&&!memberBy(s.holder)){s.holder=mid;s.u=now;n++}
   logAct('assign','members',m,[['записів',String(0),String(n)]]);haptic();persist();renderView(true);partnersSheet();toast(`${n} ${plur(n,'запис','записи','записів')} → ${m.nick}`)}
 const niceUp=x=>x<=0?0:Math.ceil((x+10)/50)*50-10;
@@ -1455,7 +1493,7 @@ function calcSheet(){const r=R();const last=[...D.purchases].sort((a,b)=>(b.date
   openSheet('Калькулятор закупки',`<p class="hint" style="margin:-6px 0 14px">Порахуй, чи вигідно брати річ, ще до замовлення.</p>
   <div class="row2">${field('Ціна за 1 шт, ¥','c_cny',st.cny,'number','placeholder="120"')}${field('Вага 1 шт, кг','c_w',st.w,'number','placeholder="0.8"')}</div>
   <div class="row3">${field('Кількість','c_q',st.q||10,'number')}${field('Тариф, $/кг','c_t',st.t||last.tariffUsd||17.6,'number')}${field('Інше, ₴/шт','c_x',st.x,'number','placeholder="пакет"')}</div>
-  <div class="row2">${field('Курс ₴ за ¥','c_rc',r.cny,'number')}${field('Курс ₴ за $','c_ru',r.usd,'number')}</div>
+  <div class="row3">${field('Курс ₴ за ¥','c_rc',r.cny,'number')}${field('Курс ₴ за $','c_ru',r.usd,'number')}${field('ПДВ, %','c_v',st.v??last.vatPct??'','number','placeholder="0"')}</div>
   <div class="range"><div class="rg-h"><span>Націнка</span><b id="c_mv"></b></div><input type="range" class="rg" id="c_m" min="10" max="300" step="5" value="${st.m}"><div class="rg-ticks"><span>+10%</span><span>×2</span><span>×3</span><span>×4</span></div></div>
   <div class="cres"><div><small>Собівартість / шт</small><b id="r_cost">—</b><small id="r_cost_d">&nbsp;</small></div><div class="hl"><small>Став ціну</small><b id="r_price">—</b><small id="r_marg">&nbsp;</small></div>
   <div><small>Заробіток / шт</small><b id="r_prof">—</b><small>&nbsp;</small></div><div><small>Уся партія</small><b id="r_inv">—</b><small id="r_tot">&nbsp;</small></div></div>
@@ -1463,14 +1501,14 @@ function calcSheet(){const r=R();const last=[...D.purchases].sort((a,b)=>(b.date
   <div class="calc"><span class="muted">З твоєю ціною</span><b id="r_own">—</b></div>
   ${field('Назва (для закупівлі)','c_n',st.n,'text','placeholder="Худі чорне oversize"')}`,
   {saveLabel:'Створити закупівлю',
-   onSave:d=>{const q=Math.max(1,num(d.c_q)||1);closeSheet();setTimeout(()=>buyForm(null,{title:d.c_n||'',qty:q,sumCny:+(num(d.c_cny)*q).toFixed(2),weight:+(num(d.c_w)*q).toFixed(2),tariffUsd:num(d.c_t)||17.6,rateCny:num(d.c_rc),rateUsd:num(d.c_ru),extra:num(d.c_x)?Math.round(num(d.c_x)*q):''}),380);return false},
+   onSave:d=>{const q=Math.max(1,num(d.c_q)||1);closeSheet();setTimeout(()=>buyForm(null,{title:d.c_n||'',qty:q,sumCny:+(num(d.c_cny)*q).toFixed(2),weight:+(num(d.c_w)*q).toFixed(2),tariffUsd:num(d.c_t)||17.6,rateCny:num(d.c_rc),rateUsd:num(d.c_ru),vatPct:d.c_v||'',extra:num(d.c_x)?Math.round(num(d.c_x)*q):''}),380);return false},
    onMount:sh=>{const f=$('#sform');const set=(id,t)=>{const el=$('#'+id,sh);if(el.textContent!==t){el.textContent=t;if(!RM){el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump')}}};
      const up=()=>{const cny=num(f.c_cny.value),w=num(f.c_w.value),q=Math.max(1,num(f.c_q.value)||1),t=num(f.c_t.value),x=num(f.c_x.value),rc=num(f.c_rc.value),ru=num(f.c_ru.value),m=+$('#c_m',sh).value;
        Object.assign(st,{cny:f.c_cny.value,w:f.c_w.value,q:f.c_q.value,t:f.c_t.value,x:f.c_x.value,p:f.c_p.value,n:f.c_n.value,m});
        const rg=$('#c_m',sh);rg.style.setProperty('--p',((m-10)/290*100)+'%');$('#c_mv',sh).textContent='+'+m+'% · ×'+(1+m/100).toFixed(m%100?2:0).replace(/\.?0+$/,'');
-       const goods=cny*rc,del=w*t*ru,cost=goods+del+x;if(!cost){['r_cost','r_price','r_prof','r_inv'].forEach(i=>set(i,'—'));$('#r_marg',sh).textContent=' ';$('#r_cost_d',sh).textContent=' ';$('#r_tot',sh).textContent=' ';$('#r_own',sh).textContent='—';return}
+       const v=num(f.c_v.value);st.v=f.c_v.value;const goods=cny*rc,del=w*t*ru,vat=(goods+del)*v/100,cost=goods+del+vat+x;if(!cost){['r_cost','r_price','r_prof','r_inv'].forEach(i=>set(i,'—'));$('#r_marg',sh).textContent=' ';$('#r_cost_d',sh).textContent=' ';$('#r_tot',sh).textContent=' ';$('#r_own',sh).textContent='—';return}
        const price=niceUp(cost*(1+m/100)),prof=price-cost;
-       set('r_cost',money(cost));$('#r_cost_d',sh).textContent=`товар ${money(goods)} + доставка ${money(del)}`;set('r_price',money(price));$('#r_marg',sh).textContent=`маржа ${Math.round(prof/price*100)}%`;
+       set('r_cost',money(cost));$('#r_cost_d',sh).textContent=`товар ${money(goods)} + доставка ${money(del)}${vat?' + ПДВ '+money(vat):''}`;set('r_price',money(price));$('#r_marg',sh).textContent=`маржа ${Math.round(prof/price*100)}%`;
        set('r_prof',money(prof));set('r_inv',money(cost*q));$('#r_tot',sh).textContent=`заробіток ${money(prof*q)} з ${q} шт`;
        const own=num(f.c_p.value);const o=$('#r_own',sh);if(own){const pr=own-cost;o.textContent=`${pr>=0?'+':'−'}${money(Math.abs(pr))} / шт · маржа ${Math.round(pr/own*100)}%`;o.className=pr<0?'neg':'pos'}else{o.textContent='—';o.className=''}};
      $$('input',sh).forEach(i=>i.addEventListener('input',up));$('#c_m',sh).addEventListener('input',()=>{if(navigator.vibrate)navigator.vibrate(3)});up()}})}
@@ -1488,8 +1526,8 @@ const LOGF={
  transfers:[['from','хто віддав',v=>nickOf(v)],['to','кому',v=>nickOf(v)],['amount','сума',v=>money(num(v))],['date','дата',fdate],['note','коментар']],
  sales:[['client','клієнт'],['contact','контакт'],['productId','товар',v=>{const p=v&&prodById(v);return p?p.name:''}],['item','товар'],['size','розмір'],['qty','кількість',v=>String(Math.max(1,num(v)||1))],['price','ціна',v=>v===''||v==null?'':money(num(v))],['pay','оплата',v=>PAY[v]||''],['prepaid','передплата',v=>v?'отримано':'не отримано'],['status','статус',v=>(SALE_ST[v]||[''])[0]],['paidAll','оплата',v=>v===undefined?'':v?'отримано':'чекаємо'],['holder','гроші в',v=>nickOf(v)],['ttn','ТТН'],['date','дата',fdate],['note','нотатка']],
  products:[['name','назва'],['sizes','розміри',v=>sizesOf({sizes:v}).map(x=>(x.s||'шт')+': '+num(x.q)).join(', ')],['cost','собівартість',v=>v===''||v==null?'':money(num(v))],['price','ціна',v=>v===''||v==null?'':money(num(v))],['note','нотатка'],['photos','фото',v=>(v||[]).length+' шт']],
- purchases:[['title','назва'],['qty','кількість'],['sumCny','сума ¥'],['weight','вага, кг'],['tariffUsd','тариф $/кг'],['rateCny','курс ¥'],['rateUsd','курс $'],['extra','інше ₴'],['cargo','карго'],['track','трек'],['status','статус',v=>(BUY_ST[v]||[''])[0]],['received','отримано',fdate],['date','дата',fdate],['link','постачальник'],['payer','платив',v=>nickOf(v)]],
- expenses:[['title','стаття'],['amount','сума',v=>money(num(v))],['date','дата',fdate],['note','коментар'],['payer','платив',v=>nickOf(v)]]};
+ purchases:[['title','назва'],['qty','кількість'],['sumCny','сума ¥'],['weight','вага, кг'],['tariffUsd','тариф $/кг'],['vatPct','ПДВ, %'],['rateCny','курс ¥'],['rateUsd','курс $'],['extra','інше ₴'],['cargo','карго'],['track','трек'],['status','статус',v=>(BUY_ST[v]||[''])[0]],['received','отримано',fdate],['date','дата',fdate],['link','постачальник'],['payer','чиї гроші',v=>v==='split'?'разом':nickOf(v)],['shares','частки',v=>v?Object.entries(v).map(([k,x])=>nickOf(k)+' '+money(num(x))).join(', '):'']],
+ expenses:[['title','стаття'],['amount','сума',v=>money(num(v))],['date','дата',fdate],['note','коментар'],['payer','чиї гроші',v=>v==='split'?'разом':nickOf(v)],['shares','частки',v=>v?Object.entries(v).map(([k,x])=>nickOf(k)+' '+money(num(x))).join(', '):'']]};
 const cut40=t=>{t=String(t??'');return t.length>40?t.slice(0,39)+'…':t};
 function diffRec(list,a,b){const out=[];for(const[k,l,f]of LOGF[list]||[]){const va=f?f(a[k]):String(a[k]??''),vb=f?f(b[k]):String(b[k]??'');if(String(va)!==String(vb))out.push([l,cut40(va),cut40(vb)])}return out}
 function recTitle(list,r){if(list==='sales'){const p=prodById(r.productId);return[r.client,p?p.name:r.item].filter(Boolean).join(' — ')+(num(r.price)?', '+money(saleSum(r)):'')}
@@ -1575,6 +1613,13 @@ function renameMember(id){const m=memberBy(id);const row=$(`.mem[data-mem="${id}
   const save=()=>{const n=inp.value.trim();if(n.length<2){toast('Нік від 2 символів');return}if(D.members.some(x=>x.id!==id&&x.nick.toLowerCase()===n.toLowerCase())){toast('Такий нік уже є');return}
     const was=m.nick;m.nick=n;m.u=Date.now();logAct('rename','members',m,[['нік',was,n]]);haptic();persist();renderPeople();renderView(true);peopleSheet();toast('Нік змінено')};
   btn.onclick=e=>{e.stopPropagation();save()};inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();save()}}}
+function perfMode(){const pref=LS.get('mcrm_perf')||'auto';let lite=pref==='lite';
+  if(pref==='auto'){const c=navigator.hardwareConcurrency||8,m=navigator.deviceMemory||8;const coarse=matchMedia('(pointer:coarse)').matches;lite=(!coarse&&c<=4)||m<=2||LS.get('mcrm_fps')==='slow'}
+  S.lite=lite;document.documentElement.classList.toggle('lite',lite)}
+function probeFps(){if(LS.get('mcrm_fps')||RM)return;let n=0,slow=0,last=performance.now();const t0=last;
+  const f=t=>{const dt=t-last;last=t;if(n++>0&&dt>34)slow++;if(t-t0<1600)requestAnimationFrame(f);else{const avg=(t-t0)/n;const bad=avg>24||slow/n>.25;LS.set('mcrm_fps',bad?'slow':'ok');if(bad&&(LS.get('mcrm_perf')||'auto')==='auto'){perfMode();toast('Увімкнув легкий режим — так швидше','info')}}};
+  requestAnimationFrame(f)}
+perfMode();
 boot();
 </script>
 </body>
