@@ -1001,7 +1001,8 @@ function vStatsGrid(){const s=stats();const w=weekly(12);const m=monthly(6);cons
   <div class="card lift" ${delay(2)}><div class="c-head"><span class="badge ${s.balance<0?'rd':'g'}">${ic(s.balance<0?'down':'up',15)}</span>Баланс<div class="r"><span class="tag">гроші зараз</span></div></div>
     <div class="mid">${cnt(s.balance,'smoney',s.balance<0?'neg':'pos')}</div><small style="margin-top:6px">продажі − закупівлі − витрати</small>
     <div class="meter"><div class="fill" style="width:0" data-w="${sharePct}%"></div><span class="knob" style="left:0" data-l="${Math.max(8,Math.min(92,sharePct))}%">${Math.round(sharePct)}%</span></div>
-    <div class="legend"><span style="--c:var(--ink)">повернули вкладене</span><span style="--c:var(--blue)">вкладено ${money(s.invested+s.expenses)}</span></div></div>
+    <div class="legend"><span style="--c:var(--ink)">повернули вкладене</span><span style="--c:var(--blue)">вкладено ${money(s.invested+s.expenses)}</span></div>
+    ${Math.abs(s.profit-s.balance)>=1?`<button type="button" class="tag" data-act="why-diff" style="margin-top:12px">Чому не дорівнює прибутку: ${money(Math.abs(s.profit-s.balance))} →</button>`:''}</div>
 
   <div class="card lift" ${delay(3)}><div class="c-head"><span class="badge">${ic('box',15)}</span>Склад<div class="r"><button class="tag" data-tab="stock">усі →</button></div></div>
     <div class="dialwrap">${dial(s.sold,s.units)}</div>
@@ -1379,6 +1380,7 @@ document.addEventListener('click',e=>{
     case 'got-money':{haptic();const r=a.getBoundingClientRect();upsert('sales',id,{paidAll:true,prepaid:true});done('Гроші отримано');confetti(r.left+r.width/2,r.top+r.height/2,16)}break;
     case 'wait-all':S.f.sales='wait';go('sales');break;
     case 'calc':calcSheet();break;
+    case 'why-diff':whyDiff();break;
     case 'stats':go('stats');break;
     case 'todo-ship':S.f.sales='new';go('sales');break;
     case 'todo-transit':S.f.buys='transit';go('buys');break;
@@ -1749,6 +1751,27 @@ function exchangeSheet(sid){const s=D.sales.find(x=>x.id===sid);const p=s&&prodB
      if(d.newTtn){data.ttn=d.newTtn.trim();data.status='sent'}upsert('sales',sid,data);done(`Обміняно: ${from} → ${d.newSize}`);scheduleTg()},
    onMount:sh=>{const pk=$('#exPick',sh);pk.addEventListener('click',e=>{const b=e.target.closest('[data-sz]');if(!b)return;$$('#exPick button',sh).forEach(x=>x.classList.toggle('sel',x===b));$('#exSize',sh).value=b.dataset.sz;haptic()});
      const fr=$('#exFrom',sh);if(fr)fr.addEventListener('click',e=>{const b=e.target.closest('[data-sz]');if(!b)return;from=b.dataset.sz;$$('#exFrom button',sh).forEach(x=>x.classList.toggle('sel',x===b));$('#exSize',sh).value='';pk.innerHTML=opts();haptic()})}})}
+
+/* ============ why profit != balance ============ */
+function whyDiff(){const st=stats();const diff=st.profit-st.balance;
+  const notStocked=D.purchases.filter(p=>!isStocked(p)),stocked=D.purchases.filter(p=>isStocked(p));
+  const A=notStocked.reduce((a,p)=>a+buyTotal(p),0),B=stocked.reduce((a,p)=>a+buyTotal(p),0);
+  const unitsCost=D.products.reduce((a,p)=>a+num(p.cost)*pQty(p),0);const left=D.products.reduce((a,p)=>a+num(p.cost)*(pQty(p)-soldOf(p)),0);
+  const nsSales=D.sales.filter(x=>x.status!=='ret'&&!prodById(x.productId));const nsCost=nsSales.reduce((a,x)=>a+num(x.cost)*qtyOf(x),0);
+  const C=B-unitsCost;
+  const perBuy=stocked.map(p=>{const pr=D.products.filter(x=>x.purchaseId===p.id);const c=pr.reduce((a,x)=>a+num(x.cost)*pQty(x),0);return{p,c,d:buyTotal(p)-c,linked:pr.length}}).filter(x=>x.linked&&Math.abs(x.d)>=1).sort((a,b)=>Math.abs(b.d)-Math.abs(a.d));
+  const manual=D.products.filter(x=>!x.purchaseId||!D.purchases.some(p=>p.id===x.purchaseId));const manualCost=manual.reduce((a,x)=>a+num(x.cost)*pQty(x),0);
+  const line=(t,sub,v,act)=>Math.abs(v)<1?'':`<div class="mvr" ${act?`data-act="${act}"`:''}><div><b>${t}</b><small>${sub}</small></div><em class="${v<0?'pos':'neg'}">${smoney(-v)}</em></div>`;
+  openSheet('Чому прибуток ≠ баланс',`<div class="calc" style="display:block"><span class="muted">Прибуток ${money(st.profit)} − баланс ${money(st.balance)}</span><b style="display:block;font-size:22px;margin-top:4px">${money(Math.abs(diff))}</b></div>
+  <p class="hint" style="margin:0 0 6px">Прибуток рахує тільки собівартість проданого, а баланс — усі закупки. Ось з чого складається різниця:</p>
+  ${line('Товар ще на складі','собівартість непроданих речей',left,'todo-low')}
+  ${line('Закупки не додані на склад',`${notStocked.length} — в дорозі, замовлено або без «На склад»`,A,'todo-transit')}
+  ${line('Собівартість товарів менша за закупки','товар додавали вручну або змінювали собівартість',C)}
+  ${nsCost?line('Продажі не зі складу','собівартість, вписана вручну',-nsCost):''}
+  ${perBuy.length?`<div class="sec-t">Закупки, де собівартість не збігається</div>${perBuy.slice(0,8).map(x=>`<div class="mvr" data-act="edit-buy" data-id="${x.p.id}"><div><b>${esc(x.p.title||'Без назви')}</b><small>закупка ${money(buyTotal(x.p))} · товар за собівартістю ${money(x.c)}</small></div><em class="${x.d>0?'neg':'pos'}">${smoney(-x.d)}</em></div>`).join('')}`:''}
+  ${manual.length&&manualCost?`<div class="sec-t">Товари без закупки</div><p class="hint" style="margin:0">${manual.length} ${plur(manual.length,'товар доданий','товари додані','товарів додані')} вручну на ${money(manualCost)} — їхня собівартість не привʼязана до жодної закупки.</p>`:''}
+  ${nsSales.length?`<p class="hint" style="margin-top:10px">${nsSales.length} ${plur(nsSales.length,'продаж','продажі','продажів')} «не зі складу» — у них собівартість ${nsCost?money(nsCost):'0 ₴'}, тому прибуток із них виглядає більшим.</p>`:''}
+  <p class="hint" style="margin-top:10px">Мінус тут означає «зменшує баланс відносно прибутку».</p>`)}
 
 /* ============ activity log ============ */
 const LOG_MAX=800;
