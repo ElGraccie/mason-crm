@@ -1372,6 +1372,7 @@ document.addEventListener('click',e=>{
     case 'tpl-edit':tplEditor();break;
     case 'tpl-one':tplForm(id);break;
     case 'tpl-add':tplForm(null);break;
+    case 'tpl-reset':if(a.classList.contains('sure')){const own=(D.tpl||[]).filter(t=>!TPL_DEF.some(d=>d.id===t.id));saveTpls([...TPL_DEF.map(x=>Object.assign({},x)),...own]);toast('Стандартні тексти повернуто');tplEditor()}else{a.classList.add('sure','red');a.textContent='Замінити змінені? Ще раз';setTimeout(()=>{if(a.isConnected){a.classList.remove('sure','red');a.innerHTML=ic('refresh',14)+' Стандартні тексти'}},3000)}break;
     case 'sell':{const p=prodById(id);if(!p)break;const rows=sizeRows(p).filter(x=>x.left>0);const was=!!sheetCtx;closeSheet();setTimeout(()=>saleForm(null,{productId:p.id,price:p.price||'',size:rows.length===1?rows[0].s:''}),was?380:0)}break;
     case 'exchange':exchangeSheet(id);break;
     case 'journal':S.lf={by:'all',k:'all',n:60};journalSheet();break;
@@ -1671,10 +1672,13 @@ function priceSheet(ids){const ps=ids.map(prodById).filter(Boolean);if(!ps.lengt
 
 /* ============ message templates ============ */
 const TPL_DEF=[
- {id:'t-pay',title:'Реквізити для передоплати',text:'Привіт{, імʼя}! 👋\nДля бронювання {товар} — передоплата 100 ₴ на картку:\n{картка}\nОтримувач: {отримувач}\nПісля оплати надішліть, будь ласка, скрін 🙏'},
- {id:'t-sent',title:'Відправлено',text:'Привіт{, імʼя}! 👋\nВаше замовлення {товар} відправлено 🚚\nТТН Нової пошти: {ТТН}\nВідстежити: {посилання}\nДо сплати при отриманні: {залишок}\nДякуємо, що обрали Mason Club 🖤'},
- {id:'t-wait',title:'Посилка чекає у відділенні',text:'Привіт{, імʼя}! Ваша посилка вже у відділенні Нової пошти 📦\nТТН: {ТТН}\nЗаберіть, будь ласка, найближчими днями, щоб її не повернули 🙏'},
- {id:'t-thx',title:'Дякуємо за покупку',text:'Дякуємо за покупку{, імʼя}! 🖤\nБудемо раді бачити вас знову. Новинки — у нашому каналі: t.me/themasonclub'}];
+ {id:'t-pay',title:'Реквізити для передоплати',text:'Привіт{, імʼя}! 🖤\nБронюємо для тебе {товар}.\n\nПередоплата — 100 ₴ на картку:\n💳 {картка}\n👤 {отримувач}\n\nРешту оплатиш на пошті після примірки.\nЯк оплатиш — кинь скрін сюди, і ми одразу відправимо 🚀'},
+ {id:'t-sent',title:'Відправлено',text:'Привіт{, імʼя}! Твоє замовлення вже в дорозі 🚚\n{товар}\n\n📦 ТТН: {ТТН}\n🔎 Відстежити: {посилання}\n💸 До оплати на пошті: {залишок}\n\nМожна приміряти у відділенні перед оплатою.\nДякуємо, що ти з Mason Club 🖤'},
+ {id:'t-wait',title:'Посилка чекає у відділенні',text:'Привіт{, імʼя}! 📦\nТвоя посилка вже чекає у відділенні Нової пошти.\n\nТТН: {ТТН}\nДо оплати: {залишок}\n\nЗабери, будь ласка, протягом 5 днів — потім пошта поверне її назад 🙏'},
+ {id:'t-remind',title:'Нагадування про передоплату',text:'Привіт{, імʼя}! 👋\nНагадуємо про бронь {товар}.\nПередоплата ще не надійшла — без неї річ може піти іншому покупцю.\n\n💳 {картка}\n👤 {отримувач}\n\nЯкщо вже оплатив — просто скинь скрін 🙌'},
+ {id:'t-thx',title:'Дякуємо за покупку',text:'Дякуємо за покупку{, імʼя}! 🖤\nСподіваємось, усе сіло ідеально.\n\nСкинь фото в образі — відмітимо в сторіс 📸\nНові дропи першими — у нашому каналі: t.me/themasonclub'},
+ {id:'t-nosize',title:'Розміру вже немає',text:'Привіт{, імʼя}! На жаль, цей розмір уже розібрали 😔\nМожемо запропонувати інший розмір або схожу річ — напиши, що цікавить, і скинемо фото та заміри 📏'},
+ {id:'t-drop',title:'Новий дроп',text:'🔥 Новий дроп у Mason Club!\nПривезли свіжі речі — кількість обмежена.\n\nДивись першим: t.me/themasonclub\nПиши, якщо щось сподобалось — забронюємо 🖤'}];
 const tpls=()=>Array.isArray(D.tpl)&&D.tpl.length?D.tpl:TPL_DEF;
 const TOKENS=['імʼя','товар','розмір','сума','залишок','ТТН','посилання','картка','отримувач'];
 function fillTpl(text,s){const p=s&&prodById(s.productId);const first=s&&s.client&&!s.client.startsWith('@')?s.client.split(/\s+/)[0]:'';
@@ -1690,7 +1694,7 @@ function tplPreview(sid,tid){const s=D.sales.find(x=>x.id===sid);const t=tpls().
   <div class="btns" style="margin-top:4px"><button type="button" class="btn blue" data-act="tpl-send">${ic('send',14)} ${navigator.share&&matchMedia('(pointer:coarse)').matches?'Поділитися':'Скопіювати'}</button>${navigator.share&&matchMedia('(pointer:coarse)').matches?`<button type="button" class="btn ghost" data-act="tpl-copy">Скопіювати</button>`:''}${cl&&cl.icon==='send'?`<a class="btn ghost" href="${cl.href}" target="_blank" rel="noopener">Відкрити чат</a>`:''}</div>`)}
 function tplEditor(){openSheet('Шаблони повідомлень',`<p class="hint" style="margin:-6px 0 8px">Спільні для вас обох. Слова в {дужках} підставляються самі.</p>
   ${tpls().map(t=>`<button type="button" class="tplr" data-act="tpl-one" data-id="${t.id}"><span class="td-ic" style="--c:#71737D">${ic('pen',14)}</span><span class="td-t"><b>${esc(t.title)}</b><small>${esc(t.text)}</small></span></button>`).join('')}
-  <div class="btns"><button type="button" class="btn ghost" data-act="tpl-add">${ic('plus',14)} Новий шаблон</button></div>`)}
+  <div class="btns"><button type="button" class="btn ghost" data-act="tpl-add">${ic('plus',14)} Новий шаблон</button>${Array.isArray(D.tpl)&&D.tpl.length?`<button type="button" class="btn ghost" data-act="tpl-reset">${ic('refresh',14)} Стандартні тексти</button>`:''}</div>`)}
 function saveTpls(list){D.tpl=list;D.tplMeta={u:Date.now()};persist()}
 function tplForm(tid){const list=tpls().map(x=>Object.assign({},x));const t=tid?list.find(x=>x.id===tid):{id:'t'+uid(),title:'',text:''};if(!t)return;
   openSheet(tid?'Шаблон':'Новий шаблон',`${field('Назва','ttitle',t.title,'text','placeholder="Напр. Нагадування про оплату"')}
