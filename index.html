@@ -302,21 +302,6 @@ html.lite .pix.go span{animation:none;opacity:1}
 .ssr .step input{pointer-events:none}
 #szFields.one{grid-template-columns:1fr}
 .waitt{color:var(--amber);font-weight:700}
-.bals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.bal{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:14px;border-radius:18px;background:var(--soft);text-align:left;min-width:0;transition:transform .25s var(--ease),background .2s}
-.bal:hover{background:color-mix(in srgb,var(--blue) 7%,var(--soft))}.bal:active{transform:scale(.97)}
-.bal .av{width:34px;height:34px;margin-bottom:6px}
-.bal-n{font-size:12px;font-weight:700;color:var(--mute)}
-.bal b{font-size:23px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap}
-.bal small{margin:0}.bal-s{margin-top:6px!important;font-size:11px;line-height:1.3}
-.bal-go{position:absolute;top:14px;right:12px;color:var(--mute);opacity:.6}
-.mhead{display:flex;flex-direction:column;align-items:center;gap:4px;padding:4px 0 6px}
-.mhead .av{width:56px;height:56px;font-size:18px;margin-bottom:6px}
-.mhead b{font-size:34px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
-.mgrid{padding:12px 14px;border-radius:16px;background:var(--soft);gap:8px 10px}
-.mvr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:11px 4px;border-top:1px solid var(--line);cursor:pointer;border-radius:10px;transition:background .2s}
-.mvr:hover{background:var(--soft)}.mvr b{display:block;font-size:14px}.mvr small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mvr em{font-style:normal;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
 .sellbtn{display:inline-flex;align-items:center;gap:5px;margin-top:6px;padding:5px 10px;border-radius:99px;background:var(--blueSoft);color:var(--blue);font-size:12px;font-weight:800;transition:background .2s,color .2s,transform .25s var(--ease)}
 .sellbtn:hover{background:var(--blue);color:#fff}.sellbtn:active{transform:scale(.92)}
 .tplr{display:flex;align-items:flex-start;gap:12px;width:100%;text-align:left;padding:12px 6px;border-radius:14px;transition:background .2s}
@@ -1057,8 +1042,7 @@ function vHome(){const s=stats();const w=weekly(12);const L=todos();const me=meM
   ${L.length?L.map(t=>`<button type="button" class="td ${t.quiet?'quiet':''}" data-act="${t.act}" ${t.id?`data-id="${t.id}"`:''}><span class="td-ic" style="--c:${t.c}">${ic(t.ic,17)}</span><span class="td-t"><b>${esc(t.t)}</b>${t.s?`<small>${esc(t.s)}</small>`:''}</span><span class="td-go">${ic('arrow',16)}</span></button>`).join('')
     :`<div class="calm"><span class="td-ic" style="--c:#16A34A">${ic('checkc',20)}</span><span class="td-t"><b>Усе під контролем</b><small>Нічого термінового — можна додати продаж або закупівлю</small></span></div>`}</div>
   <div class="kpis k3">${kpi('cash','Виручка за місяць',s.mrev,'money',dRev!==null?`${dRev>=0?'+':''}${dRev}% до минулого`:'',true,1)}${kpi('up','Прибуток за місяць',s.mprofit,'money','після собівартості й витрат',false,2)}${kpi('box','На складі',s.left,'int','на '+money(s.stockValue),false,3)}</div>
-  ${D.members.length>1?`<div class="card lift" ${delay(4)}><div class="c-head"><span class="badge">${ic('user',15)}</span>Баланси після поділу<div class="r"><button type="button" class="tag" data-act="partners">розрахунок →</button></div></div>${balTiles(partnerCalc())}</div>`:''}
-  <div class="card lift homechart" ${delay(5)}><div class="c-head"><span class="badge">${ic('chart',15)}</span>Виручка по тижнях</div>${lineChart(w.vals,w.labels)}</div>
+  <div class="card lift homechart" ${delay(4)}><div class="c-head"><span class="badge">${ic('chart',15)}</span>Виручка по тижнях</div>${lineChart(w.vals,w.labels)}</div>
   <button type="button" class="btn ghost wide statsbtn" data-act="stats">${ic('chart',15)} Уся аналітика${ic('arrow',15)}</button>`}
 function vStats(){return `<div class="page-head"><div><button type="button" class="tag" data-tab="home">← Огляд</button><h1 style="margin-top:10px">Аналітика</h1><p>Усі цифри, графіки й розрахунки</p></div></div>`+vStatsGrid()}
 const emptyBox=(t,s,act,lbl)=>`<div class="empty"><b>${t}</b>${s}${act?`<br><button class="btn blue" data-act="${act}">${ic('plus',15)} ${lbl}</button>`:''}</div>`;
@@ -1387,7 +1371,6 @@ document.addEventListener('click',e=>{
     case 'pick-me':setMe(id);break;
     case 'rename':renameMember(id);break;
     case 'partners':partnersSheet();break;
-    case 'member-bal':memberSheet(id);break;
     case 'add-tr':trForm();break;
     case 'edit-tr':trForm(id);break;
     case 'settle':trForm(null,{from:a.dataset.from,to:a.dataset.to,amount:a.dataset.amt,note:'Розрахунок'});break;
@@ -1598,28 +1581,6 @@ function checkShares(d,total){if(d.payer!=='split'){d.shares=null;return true}co
   if(Math.abs(diff)>=1){toast(diff>0?'Розподіли всю суму: бракує '+money(diff):'Частки більші за суму на '+money(-diff));return false}d.shares=sh;return true}
 const payerTxt=r=>r.payer==='split'?D.members.filter(m=>r.shares&&r.shares[m.id]).map(m=>m.nick).join(' + '):nickOf(r.payer);
 const lastBuy=()=>[...D.purchases].sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.u||0)-(a.u||0))[0];
-function paidShare(r,total,mid){if(r.payer==='split'&&r.shares){const sum=Object.values(r.shares).reduce((a,v)=>a+num(v),0);return sum?total*num(r.shares[mid])/sum:0}return r.payer===mid?total:0}
-function balTiles(pc){return `<div class="bals">${pc.rows.map(r=>{const st=Math.abs(r.bal)<1?'в розрахунку':r.bal>0?'має отримати':'має віддати';
-  return `<button type="button" class="bal" data-act="member-bal" data-id="${r.m.id}">${avHTML(r.m)}<span class="bal-n">${esc(r.m.nick)}${r.m.id===S.me?' · ти':''}</span><b class="${r.bal>0.5?'pos':r.bal<-0.5?'neg':''}" data-count="${Math.round(r.bal)}" data-fmt="smoney">${smoney(r.bal)}</b><small>${st}</small><small class="bal-s">вклав ${money(r.paid)} · з продажів ${money(r.held)}</small><span class="bal-go">${ic('arrow',14)}</span></button>`}).join('')}</div>`}
-function memberSheet(mid){const pc=partnerCalc();const r=pc.rows.find(x=>x.m.id===mid);if(!r)return;const m=r.m;const net=r.held-r.paid+r.in-r.out;const mv=[];
-  for(const p of D.purchases){const a=paidShare(p,buyTotal(p),mid);if(a)mv.push({d:p.date,t:p.payer==='split'?'Закупівля (частка)':'Закупівля',x:p.title,a:-a,act:'edit-buy',id:p.id})}
-  for(const e of D.expenses){const a=paidShare(e,num(e.amount),mid);if(a)mv.push({d:e.date,t:e.payer==='split'?'Витрата (частка)':'Витрата',x:e.title,a:-a,act:'edit-exp',id:e.id})}
-  for(const s of D.sales){if(s.holder!==mid)continue;const rc=received(s);if(!rc)continue;const p=prodById(s.productId);mv.push({d:s.date,t:'Гроші з продажу',x:[s.client,p?p.name:s.item].filter(Boolean).join(' — '),a:rc,act:'edit-sale',id:s.id})}
-  for(const t of D.transfers){if(t.from===mid)mv.push({d:t.date,t:'Переказ → '+nickOf(t.to),x:t.note||'',a:-num(t.amount),act:'edit-tr',id:t.id});if(t.to===mid)mv.push({d:t.date,t:'Переказ від '+nickOf(t.from),x:t.note||'',a:num(t.amount),act:'edit-tr',id:t.id})}
-  mv.sort((a,b)=>(b.d||'').localeCompare(a.d||''));
-  const st=Math.abs(r.bal)<1?'Ви в розрахунку':r.bal>0?'має отримати від партнера':'має віддати партнеру';
-  openSheet(esc(m.nick)+' · баланс',`<div class="mhead">${avHTML(m)}<b class="${r.bal>0.5?'pos':r.bal<-0.5?'neg':''}" data-count="${Math.round(r.bal)}" data-fmt="smoney">${smoney(r.bal)}</b><small>${st}</small></div>
-  <div class="sec-t">Звідки цифра</div>
-  <div class="pgrid mgrid"><span>Вклав (закупки, витрати)</span><em class="neg">−${money(r.paid)}</em><span>Гроші з продажів у нього</span><em class="pos">+${money(r.held)}</em>
-  ${r.in||r.out?`<span>Перекази між вами</span><em>${r.in-r.out>=0?'+':'−'}${money(Math.abs(r.in-r.out))}</em>`:''}
-  <span style="color:var(--ink);font-weight:700">Особисто з бізнесу</span><em class="${net<0?'neg':'pos'}">${smoney(net)}</em>
-  <span>Його частка спільного результату · ${Math.round(r.share*100)}%</span><em class="${pc.P<0?'neg':'pos'}">${smoney(r.share*pc.P)}</em>
-  <span style="color:var(--ink);font-weight:700">Баланс = частка − особисто</span><em class="${r.bal>0.5?'pos':r.bal<-0.5?'neg':''}"><b>${smoney(r.bal)}</b></em></div>
-  <p class="hint" style="margin-top:8px">Плюс — партнер має йому доплатити, мінус — він має віддати. Поки товар не продано, спільний результат «у мінусі», і він ділиться так само.</p>
-  <div class="sec-t">Рух грошей · ${mv.length}</div>
-  ${mv.length?mv.slice(0,150).map(x=>`<div class="mvr" data-act="${x.act}" data-id="${x.id}"><div><b>${esc(x.t)}</b><small>${fdate(x.d)}${x.x?' · '+esc(x.x):''}</small></div><em class="${x.a<0?'neg':'pos'}">${x.a<0?'−':'+'}${money(Math.abs(x.a))}</em></div>`).join(''):'<p class="hint">Ще немає жодного руху грошей.</p>'}
-  ${mv.length>150?`<p class="hint">Показано останні 150</p>`:''}
-  <div class="btns"><button type="button" class="btn ghost" data-act="partners">${ic('user',14)} Розрахунок між вами</button></div>`,{onMount:sh=>countUp(sh)})}
 function partnerCalc(){const ms=D.members;const acc=new Map(ms.map(m=>[m.id,{m,paid:0,held:0,out:0,in:0}]));let un=0;
   const addPaid=(r,total)=>{if(r.payer==='split'&&r.shares){const sum=Object.values(r.shares).reduce((a,v)=>a+num(v),0);let ok=false;if(sum)for(const[k,v]of Object.entries(r.shares)){const a=acc.get(k);if(a){a.paid+=total*num(v)/sum;ok=true}}return ok}const a=acc.get(r.payer);if(a){a.paid+=total;return true}return false};
   for(const p of D.purchases)if(!addPaid(p,buyTotal(p)))un++;
@@ -1637,7 +1598,7 @@ function partnerCard(){
   const pc=partnerCalc();
   return `<div class="card lift span2" data-act="partners" style="cursor:pointer" ${delay(8)}><div class="c-head"><span class="badge b">${ic('user',15)}</span>Розрахунки між нами<div class="r"><span class="tag">детальніше →</span></div></div>
   ${pc.settle.length?pc.settle.slice(0,2).map(debtHTML).join(''):'<div class="debt ok">✓ Ви в розрахунку</div>'}
-  ${balTiles(pc)}${pc.un?`<p class="hint" style="margin:10px 0 0">⚠︎ ${pc.un} ${plur(pc.un,'запис','записи','записів')} без «чиї гроші» — відкрий, щоб призначити</p>`:''}</div>`}
+  <div class="split">${pc.rows.slice(0,2).map(r=>`<div><small>${esc(r.m.nick)} вклав</small><b>${money(r.paid)}</b></div>`).join('')}</div>${pc.un?`<p class="hint" style="margin:10px 0 0">⚠︎ ${pc.un} ${plur(pc.un,'запис','записи','записів')} без «чиї гроші» — відкрий, щоб призначити</p>`:''}</div>`}
 function waitCard(){const W=D.sales.filter(s=>waiting(s)>0).sort((a,b)=>(b.date||'').localeCompare(a.date||''));const tot=W.reduce((a,s)=>a+waiting(s),0);const pre=W.filter(s=>s.pay==='pre'&&!s.prepaid).length;
   return `<div class="card lift span2" ${delay(9)}><div class="c-head"><span class="badge" style="background:color-mix(in srgb,var(--amber) 18%,transparent);color:var(--amber)">${ic('cash',15)}</span>Чекаємо гроші${W.length?`<div class="r"><span class="tag">${W.length}</span></div>`:''}</div>
   <div class="mid">${cnt(tot)}</div><small style="margin:4px 0 8px">${W.length?`${W.length} ${plur(W.length,'продаж','продажі','продажів')}${pre?` · ${pre} без передоплати`:''}`:'усі гроші вже на руках'}</small>
@@ -1647,7 +1608,7 @@ function partnersSheet(){const pc=partnerCalc();const ms=D.members;
   const body=`${ms.length<2?'<div class="tgbox"><b>Поки тут одна людина</b><small>Коли друг вибере свій нік, розрахунок запрацює.</small></div>':pc.settle.length?pc.settle.map(x=>`<div class="tgbox">${debtHTML(x)}<div class="btns" style="justify-content:center;margin-top:6px"><button type="button" class="btn blue stockbtn" data-act="settle" data-from="${x.from}" data-to="${x.to}" data-amt="${Math.round(x.amt)}">${ic('cash',13)} Розрахувались — записати переказ</button></div></div>`).join(''):'<div class="tgbox" style="text-align:center"><div class="debt ok" style="padding:6px 0">✓ Ви в розрахунку</div><small>Ніхто нікому нічого не винен</small></div>'}
   ${pc.un&&ms.length?`<div class="calc" style="display:block"><b style="font-size:14px">⚠︎ ${pc.un} ${plur(pc.un,'запис','записи','записів')} без «чиї гроші»</b><small>Старі записи, зроблені до цієї функції. Признач їх одним натиском:</small><div class="btns" style="margin-top:8px">${ms.map(m=>`<button type="button" class="btn ghost stockbtn" data-act="assign-all" data-id="${m.id}">Усі на ${esc(m.nick)}</button>`).join('')}</div></div>`:''}
   <div class="sec-t">Хто скільки</div>
-  ${pc.rows.map(r=>`<div class="prow" data-act="member-bal" data-id="${r.m.id}" style="cursor:pointer">${avHTML(r.m)}<div class="pgrid"><b>${esc(r.m.nick)}</b><span>вклав (закупки, витрати)</span><em>${money(r.paid)}</em><span>отримав із продажів</span><em>${money(r.held)}</em>${r.out||r.in?`<span>перекази</span><em>${r.in-r.out>=0?'+':'−'}${money(Math.abs(r.in-r.out))}</em>`:''}<span>частка результату · ${Math.round(r.share*100)}%</span><em class="${pc.P<0?'neg':'pos'}">${smoney(r.share*pc.P)}</em><span style="color:var(--ink);font-weight:700">підсумок</span><em class="${r.bal>0.5?'pos':r.bal<-0.5?'neg':''}">${Math.abs(r.bal)<1?'0 ₴':(r.bal>0?'має отримати ':'має віддати ')+money(Math.abs(r.bal))}</em></div></div>`).join('')}
+  ${pc.rows.map(r=>`<div class="prow">${avHTML(r.m)}<div class="pgrid"><b>${esc(r.m.nick)}</b><span>вклав (закупки, витрати)</span><em>${money(r.paid)}</em><span>отримав із продажів</span><em>${money(r.held)}</em>${r.out||r.in?`<span>перекази</span><em>${r.in-r.out>=0?'+':'−'}${money(Math.abs(r.in-r.out))}</em>`:''}<span>частка результату · ${Math.round(r.share*100)}%</span><em class="${pc.P<0?'neg':'pos'}">${smoney(r.share*pc.P)}</em><span style="color:var(--ink);font-weight:700">підсумок</span><em class="${r.bal>0.5?'pos':r.bal<-0.5?'neg':''}">${Math.abs(r.bal)<1?'0 ₴':(r.bal>0?'має отримати ':'має віддати ')+money(Math.abs(r.bal))}</em></div></div>`).join('')}
   <div class="calc"><span class="muted">Спільний результат<small>гроші, що прийшли − закупки − витрати</small></span><b class="${pc.P<0?'neg':'pos'}">${smoney(pc.P)}</b></div>
   <p class="hint">Поки товар не продано, результат «у мінусі» — цей мінус ділиться між вами так само, як прибуток. Гроші з «Чекаємо гроші» рахуються, щойно відмітиш, що отримав.</p>
   <div class="sec-t">Як ділимо</div>
