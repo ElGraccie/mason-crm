@@ -1598,7 +1598,7 @@ function partnerCard(){
   const pc=partnerCalc();
   return `<div class="card lift span2" data-act="partners" style="cursor:pointer" ${delay(8)}><div class="c-head"><span class="badge b">${ic('user',15)}</span>Розрахунки між нами<div class="r"><span class="tag">детальніше →</span></div></div>
   ${pc.settle.length?pc.settle.slice(0,2).map(debtHTML).join(''):'<div class="debt ok">✓ Ви в розрахунку</div>'}
-  <div class="split">${pc.rows.slice(0,2).map(r=>`<div><small>${esc(r.m.nick)} вклав</small><b>${money(r.paid)}</b></div>`).join('')}</div>${pc.un?`<p class="hint" style="margin:10px 0 0">⚠︎ ${pc.un} ${plur(pc.un,'запис','записи','записів')} без «чиї гроші» — відкрий, щоб призначити</p>`:''}</div>`}
+  ${pc.un?`<p class="hint" style="margin:10px 0 0">⚠︎ ${pc.un} ${plur(pc.un,'запис','записи','записів')} без «чиї гроші» — відкрий, щоб призначити</p>`:''}</div>`}
 function waitCard(){const W=D.sales.filter(s=>waiting(s)>0).sort((a,b)=>(b.date||'').localeCompare(a.date||''));const tot=W.reduce((a,s)=>a+waiting(s),0);const pre=W.filter(s=>s.pay==='pre'&&!s.prepaid).length;
   return `<div class="card lift span2" ${delay(9)}><div class="c-head"><span class="badge" style="background:color-mix(in srgb,var(--amber) 18%,transparent);color:var(--amber)">${ic('cash',15)}</span>Чекаємо гроші${W.length?`<div class="r"><span class="tag">${W.length}</span></div>`:''}</div>
   <div class="mid">${cnt(tot)}</div><small style="margin:4px 0 8px">${W.length?`${W.length} ${plur(W.length,'продаж','продажі','продажів')}${pre?` · ${pre} без передоплати`:''}`:'усі гроші вже на руках'}</small>
