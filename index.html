@@ -112,8 +112,8 @@ header.top{display:flex;align-items:center;gap:14px;max-width:1280px;margin:0 au
 .card.lift:active{transform:scale(.985);transition-duration:.15s}
 @media(hover:hover){.card.lift:hover{transform:translateY(-5px);box-shadow:var(--sh2)}}
 @keyframes rise{from{opacity:0;transform:translateY(16px) scale(.985)}}
-input[type=number]{-moz-appearance:textfield;appearance:textfield}
-input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;appearance:none;margin:0}
+input[type=number],.f input[type=number],.step input[type=number],.mem input[type=number]{-moz-appearance:textfield!important;appearance:textfield!important}
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none!important;appearance:none!important;margin:0;display:none}
 /* легкий режим для слабких ПК: без розмиття, без безкінечних анімацій, без підсвітки */
 html.lite *,html.lite *::before,html.lite *::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 html.lite .topbar::before{background:var(--bg)}
@@ -1172,7 +1172,7 @@ function expForm(id){const e=id?D.expenses.find(x=>x.id===id):{date:todayISO(),p
   <div class="row2">${field('Сума, ₴','amount',e.amount,'number')}${field('Дата','date',e.date,'date')}</div>
   ${memberSeg('payer','За чиї гроші',e.payer,true)}${shareBox(e)}
   <div class="f"><label>Коментар</label><textarea name="note">${esc(e.note||'')}</textarea></div>`,
-  {hist:id,onMount:sh=>{const f=$('#sform');const u=wireShares(sh,()=>num(f.amount.value));if(u)f.amount.addEventListener('input',u)},onSave:d=>{if(!d.title||!num(d.amount)){toast('Вкажи статтю і суму');return false}d.amount=num(d.amount);if(!checkShares(d,d.amount))return false;upsert('expenses',id,d);done(id?'Збережено':'Витрату додано')},onDelete:id?()=>delRec('expenses',id,'Витрату видалено'):null})}
+  {hist:id,onMount:sh=>{const f=$('#sform');const u=wireShares(sh,()=>num(f.amount.value),v=>{f.amount.value=v});if(u)f.amount.addEventListener('input',()=>u(true))},onSave:d=>{if(!d.title||!num(d.amount)){toast('Вкажи статтю і суму');return false}d.amount=num(d.amount);if(!checkShares(d,d.amount))return false;upsert('expenses',id,d);done(id?'Збережено':'Витрату додано')},onDelete:id?()=>delRec('expenses',id,'Витрату видалено'):null})}
 
 function toStock(id){const p=D.purchases.find(x=>x.id===id);if(!p)return;const q=num(p.qty)||1;p.stocked=true;p.u=Date.now();logAct('stock','purchases',p);persist();renderView(true);
   prodForm(null,{name:p.title,sizes:[{s:'',q}],cost:buyTotal(p)/q,purchaseId:p.id});toast('Перевір назву, розмір і ціну')}
@@ -1424,14 +1424,20 @@ function memberSeg(name,label,val,split){if(!D.members.length)return '';const o=
 function shareBox(rec){if(D.members.length<2)return '';const sv=rec.shares||{};
   return `<div id="shareBox" class="sharebox" style="${rec.payer==='split'?'':'display:none'}"><div class="row2">${D.members.map(m=>`<div class="f"><label>${esc(m.nick)} дав, ₴</label><input type="number" inputmode="decimal" step="any" data-share="${m.id}" value="${sv[m.id]??''}" placeholder="0"></div>`).join('')}</div>
   <div class="calc" style="margin-top:-2px"><span class="muted" id="shareHint">Розподіли суму між вами</span><button type="button" class="tag" id="shareEq">Порівну</button></div></div>`}
-function wireShares(sh,getTotal){const box=$('#shareBox',sh);if(!box)return null;const ins=$$('[data-share]',box),hint=$('#shareHint',box);
-  const upd=()=>{const tot=Math.round(getTotal());const sum=ins.reduce((a,i)=>a+num(i.value),0),diff=tot-sum;
-    hint.innerHTML=!tot?'Спершу вкажи суму':Math.abs(diff)<1?`<b class="pos">✓ розподілено ${money(tot)}</b>`:diff>0?`бракує <b>${money(diff)}</b> з ${money(tot)}`:`більше на <b class="neg">${money(-diff)}</b>, ніж ${money(tot)}`};
-  const eq=()=>{const tot=Math.round(getTotal());const each=Math.round(tot/ins.length);ins.forEach((x,i)=>{x.value=tot?(i===ins.length-1?tot-each*(ins.length-1):each):'';delete x.dataset.t});upd()};
-  ins.forEach(inp=>inp.addEventListener('input',()=>{inp.dataset.t='1';const free=ins.filter(x=>x!==inp&&!x.dataset.t);if(free.length===1){const tot=Math.round(getTotal());const used=ins.filter(x=>x!==free[0]).reduce((a,x)=>a+num(x.value),0);free[0].value=tot?Math.max(0,tot-used):''}upd()}));
+function wireShares(sh,getTotal,setTotal){const box=$('#shareBox',sh);if(!box)return null;const ins=$$('[data-share]',box),hint=$('#shareHint',box);let auto=false;
+  const sumS=()=>ins.reduce((a,i)=>a+num(i.value),0);
+  const upd=()=>{let tot=Math.round(getTotal());const sum=Math.round(sumS());
+    if(setTotal&&sum&&(!tot||auto)){setTotal(sum);auto=true;tot=sum}
+    const diff=tot-sum;
+    hint.innerHTML=!tot?(sum?`Разом від вас: <b>${money(sum)}</b> · вкажи суму закупки вище`:'Впиши, скільки дав кожен'):
+      Math.abs(diff)<1?`<b class="pos">✓ Разом ${money(sum)} — розподілено все</b>`:
+      `Разом <b>${money(sum)}</b> з ${money(tot)} · ${diff>0?`бракує <b>${money(diff)}</b>`:`більше на <b class="neg">${money(-diff)}</b>`}`};
+  const eq=()=>{const tot=Math.round(getTotal());if(!tot){upd();return}const each=Math.round(tot/ins.length);ins.forEach((x,i)=>{x.value=i===ins.length-1?tot-each*(ins.length-1):each;delete x.dataset.t});upd()};
+  ins.forEach(inp=>inp.addEventListener('input',()=>{inp.dataset.t='1';const tot=Math.round(getTotal());const free=ins.filter(x=>x!==inp&&!x.dataset.t);
+    if(free.length===1&&tot&&!auto){const used=ins.filter(x=>x!==free[0]).reduce((a,x)=>a+num(x.value),0);free[0].value=Math.max(0,tot-used)}upd()}));
   $('#shareEq',box).onclick=()=>{eq();haptic()};
   sh.addEventListener('segchange',e=>{if(e.detail.name!=='payer')return;const on=e.detail.value==='split';box.style.display=on?'':'none';if(on&&!ins.some(x=>num(x.value)))eq();if(on&&!RM)box.animate([{opacity:0,transform:'translateY(-6px)'},{opacity:1,transform:'none'}],{duration:300,easing:'cubic-bezier(.16,1,.3,1)'});upd()});
-  upd();return()=>{if(box.style.display!=='none'&&!ins.some(x=>x.dataset.t))eq();else upd()}}
+  upd();return(fromUser)=>{if(fromUser)auto=false;if(box.style.display!=='none'&&!ins.some(x=>x.dataset.t))eq();else upd()}}
 function readShares(sh){const o={};$$('[data-share]',sh).forEach(i=>{if(num(i.value))o[i.dataset.share]=num(i.value)});return o}
 function checkShares(d,total){if(d.payer!=='split'){d.shares=null;return true}const sh=readShares($('#sheet'));const sum=Object.values(sh).reduce((a,v)=>a+v,0);const diff=Math.round(total)-sum;
   if(Math.abs(diff)>=1){toast(diff>0?'Розподіли всю суму: бракує '+money(diff):'Частки більші за суму на '+money(-diff));return false}d.shares=sh;return true}
