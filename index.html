@@ -613,6 +613,41 @@ html.lite .kpi.accent{box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
 html.lite .ring .rg,html.lite .lb-bar i{animation:none;filter:none;box-shadow:none}
 @media(max-width:820px){.hgrid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:640px){.mates{gap:10px}.mate{padding:13px}.ring{width:84px;height:84px;margin:12px auto 10px}.ring .rc b{font-size:18px}.mate-top .av{width:30px;height:30px}.mate-top small{display:none}.mst{padding:3px 7px;font-size:10px}.mstats{grid-template-columns:1fr;gap:6px}.mstats div{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:7px 9px;text-align:left}.mstats div b{order:2;font-size:13px}.mstats div small{font-size:11px}}
+
+/* ===== glass v2: усе скляне ===== */
+:root{--card:rgba(255,255,255,.74);--soft:rgba(20,30,80,.055);--line:rgba(20,30,80,.09);--glass:rgba(255,255,255,.40);--gline:rgba(255,255,255,.75);--ghi:rgba(255,255,255,.9);--sheen:rgba(255,255,255,.55)}
+[data-theme=dark]{--card:rgba(24,26,40,.70);--soft:rgba(255,255,255,.06);--line:rgba(255,255,255,.09);--glass:rgba(255,255,255,.045);--gline:rgba(255,255,255,.11);--ghi:rgba(255,255,255,.13);--sheen:rgba(255,255,255,.07)}
+html.lite{--card:#FFFFFF}html.lite[data-theme=dark]{--card:#151622}
+body::before{inset:-12%;background:
+  radial-gradient(30% 26% at 18% 12%,rgba(45,91,255,.55),transparent 72%),
+  radial-gradient(28% 24% at 86% 18%,rgba(168,85,247,.42),transparent 72%),
+  radial-gradient(34% 28% at 50% 52%,rgba(56,189,248,.20),transparent 72%),
+  radial-gradient(32% 28% at 82% 86%,rgba(14,165,233,.34),transparent 72%),
+  radial-gradient(30% 26% at 10% 80%,rgba(236,72,153,.30),transparent 72%),
+  linear-gradient(160deg,#DDE3F5,#EEF0F7 45%,#E4E1F3)}
+[data-theme=dark] body::before{background:
+  radial-gradient(30% 26% at 18% 12%,rgba(45,91,255,.62),transparent 72%),
+  radial-gradient(28% 24% at 86% 18%,rgba(168,85,247,.48),transparent 72%),
+  radial-gradient(34% 30% at 50% 52%,rgba(37,99,235,.22),transparent 72%),
+  radial-gradient(32% 28% at 82% 86%,rgba(14,165,233,.36),transparent 72%),
+  radial-gradient(30% 26% at 10% 80%,rgba(236,72,153,.32),transparent 72%),
+  linear-gradient(160deg,#0A0C18,#07080E 50%,#0D0A18)}
+.card{background:linear-gradient(150deg,var(--sheen),transparent 42%),var(--glass);backdrop-filter:blur(22px) saturate(1.5);-webkit-backdrop-filter:blur(22px) saturate(1.5)}
+.kpi.accent{background:linear-gradient(150deg,rgba(255,255,255,.22),transparent 45%),linear-gradient(140deg,rgba(61,107,255,.92),rgba(36,71,216,.88) 60%,rgba(91,59,232,.9))}
+.nav,.tseg,.iconbtn,.me,.store,.people,.search{background:linear-gradient(150deg,var(--sheen),transparent 60%),var(--glass);box-shadow:inset 0 1px 0 var(--ghi),0 0 0 1px var(--gline);backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5)}
+.topbar::before{background:color-mix(in srgb,var(--bg) 35%,transparent);border-bottom-color:var(--gline)}
+.topbar.scrolled::before{backdrop-filter:blur(24px) saturate(1.6);-webkit-backdrop-filter:blur(24px) saturate(1.6)}
+.sheet,.stmenu,.ptr{background:linear-gradient(160deg,var(--sheen),transparent 35%),var(--card);backdrop-filter:blur(40px) saturate(1.7);-webkit-backdrop-filter:blur(40px) saturate(1.7);box-shadow:inset 0 1px 0 var(--ghi),0 0 0 1px var(--gline),0 30px 80px rgba(0,0,0,.35)}
+.scrim{background:rgba(8,9,13,.30)}
+.sh-foot{background:var(--card);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.sh-foot::before{display:none}
+.bnav{background:linear-gradient(150deg,var(--sheen),transparent 60%),var(--card)!important;backdrop-filter:blur(26px) saturate(1.7)!important;-webkit-backdrop-filter:blur(26px) saturate(1.7)!important;box-shadow:inset 0 1px 0 var(--ghi),0 0 0 1px var(--gline),0 14px 34px rgba(0,0,0,.28)!important}
+.f input,.f select,.f textarea,.seg,.more,.itm,.calc,.ssr{border-color:var(--gline)}
+html.lite .card{background:linear-gradient(150deg,var(--sheen),transparent 42%),var(--glass)}
+html.lite .sheet,html.lite .stmenu,html.lite .ptr{background:var(--card)}
+html.lite .sh-foot{background:var(--card)}
+html.lite .bnav{background:var(--card)!important}
+html.lite .topbar::before{background:var(--bg)}
 </style>
 </head>
 <body>
