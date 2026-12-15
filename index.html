@@ -649,6 +649,14 @@ html.lite .sheet,html.lite .stmenu,html.lite .ptr{background:var(--card)}
 html.lite .sh-foot{background:var(--card)}
 html.lite .bnav{background:var(--card)!important}
 html.lite .topbar::before{background:var(--bg)}
+
+/* online in header stack: ring instead of dot */
+:root{--avb:#EEF0F7}[data-theme=dark]{--avb:#141729}
+.people .stack .av{border-color:var(--avb)}
+.people .stack .av .on{display:none}
+.people .stack .av:has(.on){box-shadow:0 0 0 2px var(--green);z-index:1}
+.people .stack .av:not(:has(.on)){filter:saturate(.35) brightness(.8)}
+.av .on{border-color:var(--avb)}
 </style>
 </head>
 <body>
