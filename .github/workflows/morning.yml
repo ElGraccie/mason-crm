@@ -1,0 +1,41 @@
+name: Ранкова зводка в Telegram
+
+on:
+  schedule:
+    - cron: '0 7 * * *'   # 09:00 за Києвом взимку, 10:00 влітку
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: morning
+  cancel-in-progress: true
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: app
+          sparse-checkout: |
+            summary.js
+            morning.cjs
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@v4
+        with:
+          ref: data
+          path: db
+          sparse-checkout: |
+            vault.json
+            data.enc
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Надіслати зводку
+        run: node app/morning.cjs db
+        env:
+          MCRM_PASS: ${{ secrets.MCRM_PASS }}
