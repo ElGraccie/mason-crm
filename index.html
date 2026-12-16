@@ -724,6 +724,11 @@ html.lite .sp-l{animation:none;stroke-dashoffset:0}html.lite .sp-a,html.lite .sp
   .bnav button[data-tab]{font-size:10px;padding-left:0;padding-right:0}
   .kpi.accent .k-val{font-size:28px}
 }
+
+/* ===== black glass (dark theme) ===== */
+[data-theme=dark]{--bg:#050506;--card:rgba(18,18,22,.80);--glass:rgba(255,255,255,.035);--sheen:rgba(255,255,255,.045);--gline:rgba(255,255,255,.08);--ghi:rgba(255,255,255,.08);--soft2:rgba(255,255,255,.05)}
+[data-theme=dark] body::before{background:radial-gradient(30% 24% at 15% 8%,rgba(60,90,220,.20),transparent 72%),radial-gradient(28% 22% at 90% 85%,rgba(110,90,200,.14),transparent 72%),linear-gradient(160deg,#060608,#030304)}
+html.lite[data-theme=dark]{--card:#111114}
 </style>
 </head>
 <body>
@@ -963,7 +968,7 @@ function demoData(){
 }
 
 /* ============ boot / auth screens ============ */
-function applyTheme(t){document.documentElement.dataset.theme=t;LS.set('mcrm_theme',t);const m=$('meta[name=theme-color]');if(m)m.content=t==='dark'?'#06070C':'#E8EBF3'}
+function applyTheme(t){document.documentElement.dataset.theme=t;LS.set('mcrm_theme',t);const m=$('meta[name=theme-color]');if(m)m.content=t==='dark'?'#050506':'#E8EBF3'}
 const LOGO='<div class="logo">MASON CLUB <small>CRM</small></div>';
 function authScreen(inner){const lg=`<div class="logo">${[...'MASON CLUB'].map((c,i)=>c===' '?'&nbsp;':`<span class="lt" style="animation-delay:${i*45}ms">${c}</span>`).join('')} <small class="lt" style="animation-delay:520ms">CRM</small></div>`;$('#app').innerHTML=`<div class="auth"><div class="card">${lg}${inner}</div></div>`}
 async function boot(){
