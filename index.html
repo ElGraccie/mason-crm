@@ -1044,7 +1044,7 @@ function startApp(){
   <main id="view"></main></div>
   <nav class="bnav" id="bnav">${TABS.map(([k,l,i],n)=>(n===2?`<button type="button" class="bplus" data-act="fab" aria-label="Додати">${ic('plus',24)}</button>`:'')+`<button data-tab="${k}">${ic(i,20)}${l}</button>`).join('')}<i class="ind"></i></nav>
   <button class="fab" data-act="fab" aria-label="Додати">${ic('plus',24)}</button>`;
-  setSync('ok');renderPeople();probeFps();
+  setSync('ok');renderPeople();
   if(!meM())setTimeout(()=>whoSheet(true),400);else beat();
   const h=location.hash.slice(1);go(TABS.some(t=>t[0]===h)?h:'home',true);
   moveInd($('#tseg'),$(`#tseg [data-theme-set="${document.documentElement.dataset.theme}"]`));
@@ -1733,10 +1733,7 @@ function wipeSheet(){
       persist();closeSheet();renderView();toast('Базу очищено. Копія скачана')})();return false}})}
 function settingsForm(){const r=R();
   openSheet('Налаштування',`
-  <div class="sec-t" style="margin-top:0">Анімації</div>
-  ${seg('perfSel',[['auto','Авто'],['lite','Легкі'],['full','Повні']],LS.get('mcrm_perf')||'auto',false)}
-  <p class="hint" style="margin:8px 0 0">${S.lite?'Зараз увімкнено легкий режим — сайт швидший на слабких компʼютерах.':'«Легкі» — якщо сайт підлагує: без розмиття та зайвих ефектів.'}</p>
-  <div class="sec-t">Тема</div>
+  <div class="sec-t" style="margin-top:0">Тема</div>
   ${seg('themeSel',[['light','☀︎ Світла'],['dark','☾ Темна']],document.documentElement.dataset.theme,false)}
   <div class="sec-t">Курс валют</div>
   <div class="row2">${field('₴ за 1 ¥','cny',r.cny,'number')}${field('₴ за 1 $','usd',r.usd,'number')}</div>
@@ -1866,7 +1863,6 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('change',e=>{if(e.target.id==='restore'){const f=e.target.files[0];if(!f)return;f.text().then(t=>{const d=parse(t);if(!d||!Array.isArray(d.sales)){toast('Це не резервна копія');return}const now=Date.now();D=normalize(d);for(const k of WIPE_K)D[k].forEach(r=>{r.u=now;delete D.deleted[r.id]});D.wipe={t:0,u:now};D.u=now;persist();closeSheet();renderView();toast('Відновлено з копії')})}});
 document.addEventListener('segchange',e=>{if(e.detail.name!=='statTab')return;S.st=e.detail.value;const g=$('#view .grid');if(!g)return;g.dataset.stab=S.st;if(!RM)g.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:320,easing:'cubic-bezier(.16,1,.3,1)'});const st=$('#view .stabs');if(st&&st.getBoundingClientRect().top<0)st.scrollIntoView({behavior:RM?'auto':'smooth',block:'start'})});
-document.addEventListener('segchange',e=>{if(e.detail.name==='perfSel'){LS.set('mcrm_perf',e.detail.value);perfMode();toast(S.lite?'Легкий режим увімкнено':'Повні анімації')}});
 document.addEventListener('segchange',e=>{if(e.detail.name==='themeSel'){applyTheme(e.detail.value);moveInd($('#tseg'),$(`#tseg [data-theme-set="${e.detail.value}"]`))}});
 document.addEventListener('toggle',e=>{const d=e.target;if(!(d.matches&&d.matches('details.more'))||!d.open)return;$$('.seg',d).forEach(placeThumb);if(!RM)$('.more-b',d).animate([{opacity:0,transform:'translateY(-6px)'},{opacity:1,transform:'none'}],{duration:320,easing:'cubic-bezier(.16,1,.3,1)'})},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheetCtx!==null&&!sheetCtx.locked&&$('#sheet').classList.contains('open'))closeSheet()});
@@ -2315,12 +2311,7 @@ function renameMember(id){const m=memberBy(id);const row=$(`.mem[data-mem="${id}
   const save=()=>{const n=inp.value.trim();if(n.length<2){toast('Нік від 2 символів');return}if(D.members.some(x=>x.id!==id&&x.nick.toLowerCase()===n.toLowerCase())){toast('Такий нік уже є');return}
     const was=m.nick;m.nick=n;m.u=Date.now();logAct('rename','members',m,[['нік',was,n]]);haptic();persist();renderPeople();renderView(true);peopleSheet();toast('Нік змінено')};
   btn.onclick=e=>{e.stopPropagation();save()};inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();save()}}}
-function perfMode(){const pref=LS.get('mcrm_perf')||'auto';let lite=pref==='lite';
-  if(pref==='auto'){const c=navigator.hardwareConcurrency||8,m=navigator.deviceMemory||8;const coarse=matchMedia('(pointer:coarse)').matches;lite=(!coarse&&c<=4)||m<=2||LS.get('mcrm_fps')==='slow'}
-  S.lite=lite;document.documentElement.classList.toggle('lite',lite)}
-function probeFps(){if(LS.get('mcrm_fps')||RM)return;let n=0,slow=0,last=performance.now();const t0=last;
-  const f=t=>{const dt=t-last;last=t;if(n++>0&&dt>34)slow++;if(t-t0<1600)requestAnimationFrame(f);else{const avg=(t-t0)/n;const bad=avg>24||slow/n>.25;LS.set('mcrm_fps',bad?'slow':'ok');if(bad&&(LS.get('mcrm_perf')||'auto')==='auto'){perfMode();toast('Увімкнув легкий режим — так швидше','info')}}};
-  requestAnimationFrame(f)}
+function perfMode(){S.lite=false;document.documentElement.classList.remove('lite')}
 perfMode();
 boot();
 </script>
