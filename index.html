@@ -729,10 +729,9 @@ html.lite .sp-l{animation:none;stroke-dashoffset:0}html.lite .sp-a,html.lite .sp
 [data-theme=dark]{--bg:#050506;--card:rgba(18,18,22,.80);--glass:rgba(255,255,255,.035);--sheen:rgba(255,255,255,.045);--gline:rgba(255,255,255,.08);--ghi:rgba(255,255,255,.08);--soft2:rgba(255,255,255,.05)}
 [data-theme=dark] body::before{background:radial-gradient(30% 24% at 15% 8%,rgba(60,90,220,.20),transparent 72%),radial-gradient(28% 22% at 90% 85%,rgba(110,90,200,.14),transparent 72%),linear-gradient(160deg,#060608,#030304)}
 html.lite[data-theme=dark]{--card:#111114}
-/* Mason CRM — спокойнее и читабельнее */
+/* Mason CRM redesign: cleaner layout, calmer glass */
 :root {
   --bg: #edf0f6;
-  --card: rgba(255,255,255,.82);
   --ink: #171923;
   --mute: #626979;
   --line: rgba(35,42,62,.11);
@@ -746,10 +745,10 @@ html.lite[data-theme=dark]{--card:#111114}
   --violet: #7546bd;
   --pill: #20232d;
   --pillInk: #fff;
-  --glass: rgba(255,255,255,.68);
-  --gline: rgba(255,255,255,.8);
-  --ghi: rgba(255,255,255,.92);
-  --sheen: rgba(255,255,255,.35);
+  --glass: rgba(255,255,255,.72);
+  --gline: rgba(255,255,255,.82);
+  --ghi: rgba(255,255,255,.94);
+  --sheen: rgba(255,255,255,.38);
   --gsh: 0 8px 26px rgba(32,42,73,.08);
   --sh: 0 3px 14px rgba(32,42,73,.06);
   --sh2: 0 12px 30px rgba(32,42,73,.12);
@@ -757,7 +756,6 @@ html.lite[data-theme=dark]{--card:#111114}
 
 [data-theme="dark"] {
   --bg: #0b0c11;
-  --card: rgba(23,24,31,.9);
   --ink: #f0f1f5;
   --mute: #a0a4b0;
   --line: rgba(255,255,255,.09);
@@ -771,7 +769,7 @@ html.lite[data-theme=dark]{--card:#111114}
   --violet: #b393f4;
   --pill: #f0f1f5;
   --pillInk: #17181d;
-  --glass: rgba(25,26,34,.76);
+  --glass: rgba(25,26,34,.78);
   --gline: rgba(255,255,255,.1);
   --ghi: rgba(255,255,255,.08);
   --sheen: rgba(255,255,255,.04);
@@ -786,7 +784,6 @@ body {
   transition: background .25s ease, color .25s ease;
 }
 
-/* Убираем насыщенные цветные пятна */
 body::before {
   inset: 0;
   background:
@@ -800,18 +797,13 @@ body::before {
     linear-gradient(160deg, #0b0c11, #0e0f15 55%, #0b0c11);
 }
 
-/* Навигация и шапка */
+/* Header and navigation */
 .topbar::before {
   background: color-mix(in srgb, var(--bg) 78%, transparent);
   border-bottom-color: var(--line);
 }
 
-.nav,
-.tseg,
-.iconbtn,
-.me,
-.store,
-.people {
+.nav, .tseg, .iconbtn, .me, .store, .people {
   box-shadow: inset 0 1px 0 var(--ghi), 0 0 0 1px var(--gline), var(--sh);
   backdrop-filter: blur(14px) saturate(1.25);
   -webkit-backdrop-filter: blur(14px) saturate(1.25);
@@ -842,7 +834,7 @@ body::before {
   background: var(--blue);
 }
 
-/* Карточки */
+/* Cards */
 .card {
   border: 1px solid var(--gline);
   border-radius: 18px;
@@ -873,18 +865,13 @@ body::before {
   background: var(--soft2);
 }
 
-/* Акцент */
+/* Main actions and filters */
 .kpi.accent {
   border-color: rgba(255,255,255,.2);
   background: linear-gradient(135deg, #4167e8, #3453ce 65%, #6250ce);
   box-shadow: 0 10px 24px rgba(53,88,220,.2);
 }
 
-.kpi.accent .k-ic {
-  border-radius: 9px;
-}
-
-/* Кнопки и фильтры */
 .btn {
   border-radius: 11px;
   padding: 10px 15px;
@@ -895,11 +882,7 @@ body::before {
   box-shadow: 0 5px 14px rgba(53,88,220,.2);
 }
 
-.btn.ghost,
-.chip,
-.tag,
-.quick a,
-.quick button {
+.btn.ghost, .chip, .tag, .quick a, .quick button {
   border-radius: 10px;
 }
 
@@ -913,7 +896,7 @@ body::before {
   box-shadow: var(--sh);
 }
 
-/* Таблицы */
+/* Tables */
 .tbl .tr {
   border-radius: 11px;
 }
@@ -930,7 +913,7 @@ body::before {
   border-radius: 8px;
 }
 
-/* Формы и модальные окна */
+/* Forms and dialogs */
 .sheet {
   border: 1px solid var(--gline);
   border-radius: 22px;
@@ -940,9 +923,7 @@ body::before {
   -webkit-backdrop-filter: blur(24px) saturate(1.25);
 }
 
-.f input,
-.f select,
-.f textarea {
+.f input, .f select, .f textarea {
   border-radius: 11px;
   border-color: var(--line);
 }
@@ -951,8 +932,7 @@ body::before {
   border-radius: 11px;
 }
 
-.seg button,
-.seg .thumb {
+.seg button, .seg .thumb {
   border-radius: 8px;
 }
 
@@ -960,7 +940,7 @@ body::before {
   background: var(--blue);
 }
 
-/* Диаграмма */
+/* Charts */
 .bar .col {
   border-radius: 8px 8px 4px 4px;
 }
@@ -970,12 +950,7 @@ body::before {
   box-shadow: none;
 }
 
-.dial {
-  border-radius: 50%;
-  background: var(--soft2);
-}
-
-/* Мобильная навигация */
+/* Mobile */
 @media (max-width: 860px) {
   .bnav {
     border: 1px solid var(--gline);
@@ -1008,18 +983,14 @@ body::before {
   }
 }
 
-/* Уважение системной настройки уменьшения анимации */
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
+  *, *::before, *::after {
     scroll-behavior: auto !important;
     animation-duration: .01ms !important;
     transition-duration: .01ms !important;
   }
 }
 
-/* Упрощённое отображение для слабых устройств */
 html.lite .card,
 html.lite .sheet,
 html.lite .nav,
@@ -1031,7 +1002,6 @@ html.lite .people {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
 }
-
 </style>
 </head>
 <body>
