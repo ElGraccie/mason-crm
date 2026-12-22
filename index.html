@@ -729,6 +729,309 @@ html.lite .sp-l{animation:none;stroke-dashoffset:0}html.lite .sp-a,html.lite .sp
 [data-theme=dark]{--bg:#050506;--card:rgba(18,18,22,.80);--glass:rgba(255,255,255,.035);--sheen:rgba(255,255,255,.045);--gline:rgba(255,255,255,.08);--ghi:rgba(255,255,255,.08);--soft2:rgba(255,255,255,.05)}
 [data-theme=dark] body::before{background:radial-gradient(30% 24% at 15% 8%,rgba(60,90,220,.20),transparent 72%),radial-gradient(28% 22% at 90% 85%,rgba(110,90,200,.14),transparent 72%),linear-gradient(160deg,#060608,#030304)}
 html.lite[data-theme=dark]{--card:#111114}
+/* Mason CRM — спокойнее и читабельнее */
+:root {
+  --bg: #edf0f6;
+  --card: rgba(255,255,255,.82);
+  --ink: #171923;
+  --mute: #626979;
+  --line: rgba(35,42,62,.11);
+  --soft: rgba(35,42,62,.055);
+  --soft2: rgba(35,42,62,.075);
+  --blue: #3558dc;
+  --blueSoft: rgba(53,88,220,.13);
+  --green: #148553;
+  --red: #d9434e;
+  --amber: #a9680d;
+  --violet: #7546bd;
+  --pill: #20232d;
+  --pillInk: #fff;
+  --glass: rgba(255,255,255,.68);
+  --gline: rgba(255,255,255,.8);
+  --ghi: rgba(255,255,255,.92);
+  --sheen: rgba(255,255,255,.35);
+  --gsh: 0 8px 26px rgba(32,42,73,.08);
+  --sh: 0 3px 14px rgba(32,42,73,.06);
+  --sh2: 0 12px 30px rgba(32,42,73,.12);
+}
+
+[data-theme="dark"] {
+  --bg: #0b0c11;
+  --card: rgba(23,24,31,.9);
+  --ink: #f0f1f5;
+  --mute: #a0a4b0;
+  --line: rgba(255,255,255,.09);
+  --soft: rgba(255,255,255,.055);
+  --soft2: rgba(255,255,255,.075);
+  --blue: #8195ff;
+  --blueSoft: rgba(129,149,255,.16);
+  --green: #55c68e;
+  --red: #ff777e;
+  --amber: #e8ad55;
+  --violet: #b393f4;
+  --pill: #f0f1f5;
+  --pillInk: #17181d;
+  --glass: rgba(25,26,34,.76);
+  --gline: rgba(255,255,255,.1);
+  --ghi: rgba(255,255,255,.08);
+  --sheen: rgba(255,255,255,.04);
+  --gsh: 0 8px 28px rgba(0,0,0,.24);
+  --sh: 0 3px 14px rgba(0,0,0,.2);
+  --sh2: 0 12px 30px rgba(0,0,0,.34);
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  transition: background .25s ease, color .25s ease;
+}
+
+/* Убираем насыщенные цветные пятна */
+body::before {
+  inset: 0;
+  background:
+    radial-gradient(65% 45% at 50% 0%, rgba(53,88,220,.10), transparent 75%),
+    linear-gradient(160deg, #edf0f6, #f5f6f9 55%, #eceef5);
+}
+
+[data-theme="dark"] body::before {
+  background:
+    radial-gradient(65% 45% at 50% 0%, rgba(74,94,190,.13), transparent 75%),
+    linear-gradient(160deg, #0b0c11, #0e0f15 55%, #0b0c11);
+}
+
+/* Навигация и шапка */
+.topbar::before {
+  background: color-mix(in srgb, var(--bg) 78%, transparent);
+  border-bottom-color: var(--line);
+}
+
+.nav,
+.tseg,
+.iconbtn,
+.me,
+.store,
+.people {
+  box-shadow: inset 0 1px 0 var(--ghi), 0 0 0 1px var(--gline), var(--sh);
+  backdrop-filter: blur(14px) saturate(1.25);
+  -webkit-backdrop-filter: blur(14px) saturate(1.25);
+}
+
+.logo {
+  letter-spacing: -.045em;
+}
+
+.logo small {
+  background: var(--blue);
+  color: #fff;
+  border-radius: 7px;
+  letter-spacing: .07em;
+}
+
+.nav {
+  border-radius: 15px;
+}
+
+.nav button {
+  border-radius: 11px;
+  font-size: 13px;
+}
+
+.nav .ind {
+  border-radius: 11px;
+  background: var(--blue);
+}
+
+/* Карточки */
+.card {
+  border: 1px solid var(--gline);
+  border-radius: 18px;
+  background: linear-gradient(145deg, var(--sheen), transparent 45%), var(--glass);
+  box-shadow: inset 0 1px 0 var(--ghi), var(--gsh);
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+}
+
+@media (hover: hover) {
+  .card.lift:hover {
+    transform: translateY(-2px);
+    box-shadow: inset 0 1px 0 var(--ghi), var(--sh2);
+  }
+
+  .card.lift::after {
+    display: none;
+  }
+}
+
+.c-head {
+  font-size: 13px;
+  letter-spacing: -.01em;
+}
+
+.badge {
+  border-radius: 10px;
+  background: var(--soft2);
+}
+
+/* Акцент */
+.kpi.accent {
+  border-color: rgba(255,255,255,.2);
+  background: linear-gradient(135deg, #4167e8, #3453ce 65%, #6250ce);
+  box-shadow: 0 10px 24px rgba(53,88,220,.2);
+}
+
+.kpi.accent .k-ic {
+  border-radius: 9px;
+}
+
+/* Кнопки и фильтры */
+.btn {
+  border-radius: 11px;
+  padding: 10px 15px;
+}
+
+.btn.blue {
+  background: var(--blue);
+  box-shadow: 0 5px 14px rgba(53,88,220,.2);
+}
+
+.btn.ghost,
+.chip,
+.tag,
+.quick a,
+.quick button {
+  border-radius: 10px;
+}
+
+.chip.on {
+  background: var(--blue);
+  color: #fff;
+}
+
+.search {
+  border-radius: 12px;
+  box-shadow: var(--sh);
+}
+
+/* Таблицы */
+.tbl .tr {
+  border-radius: 11px;
+}
+
+.tbl .tr:hover {
+  background: var(--soft);
+}
+
+.pth {
+  border-radius: 11px;
+}
+
+.pill {
+  border-radius: 8px;
+}
+
+/* Формы и модальные окна */
+.sheet {
+  border: 1px solid var(--gline);
+  border-radius: 22px;
+  background: linear-gradient(145deg, var(--sheen), transparent 40%), var(--card);
+  box-shadow: 0 24px 70px rgba(0,0,0,.22);
+  backdrop-filter: blur(24px) saturate(1.25);
+  -webkit-backdrop-filter: blur(24px) saturate(1.25);
+}
+
+.f input,
+.f select,
+.f textarea {
+  border-radius: 11px;
+  border-color: var(--line);
+}
+
+.seg {
+  border-radius: 11px;
+}
+
+.seg button,
+.seg .thumb {
+  border-radius: 8px;
+}
+
+.seg .thumb {
+  background: var(--blue);
+}
+
+/* Диаграмма */
+.bar .col {
+  border-radius: 8px 8px 4px 4px;
+}
+
+.bar.on .col {
+  background: var(--blue);
+  box-shadow: none;
+}
+
+.dial {
+  border-radius: 50%;
+  background: var(--soft2);
+}
+
+/* Мобильная навигация */
+@media (max-width: 860px) {
+  .bnav {
+    border: 1px solid var(--gline);
+    background: var(--card) !important;
+    box-shadow: inset 0 1px 0 var(--ghi), 0 12px 30px rgba(0,0,0,.16) !important;
+    backdrop-filter: blur(20px) saturate(1.3) !important;
+    -webkit-backdrop-filter: blur(20px) saturate(1.3) !important;
+  }
+
+  .bnav .ind {
+    background: var(--soft2);
+  }
+
+  .bnav button.on {
+    color: var(--blue);
+  }
+
+  .bnav .bplus {
+    background: var(--blue);
+    box-shadow: 0 8px 18px rgba(53,88,220,.28);
+  }
+
+  .wrap {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .sheet {
+    border-radius: 22px 22px 0 0;
+  }
+}
+
+/* Уважение системной настройки уменьшения анимации */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+/* Упрощённое отображение для слабых устройств */
+html.lite .card,
+html.lite .sheet,
+html.lite .nav,
+html.lite .tseg,
+html.lite .iconbtn,
+html.lite .me,
+html.lite .store,
+html.lite .people {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
 </style>
 </head>
 <body>
